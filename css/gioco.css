@@ -1,0 +1,201 @@
+/* ===== Majiang: prove, lezioni, Oggi, tastiera di tessere, Gioca, Contapunti =====
+   Si appoggia alle variabili di css/app.css (--acc, --acc2, --line, --card, --sel, --ok, --ko, --dim, --titoli...), quindi
+   veste da sola le tre divise (Sala da gioco, Neon Kowloon, Lacca). Sotto, i pochi ritocchi per divisa. */
+
+/* ---------- prove ---------- */
+body .prova h2.domanda { font-family: var(--titoli); text-transform: none; font-size: 20px; line-height: 1.15; letter-spacing: 0; font-weight: 800; margin: 2px 0 12px; }
+body[data-divisa="hk"] .prova h2.domanda { font-size: 24px; font-weight: 700; letter-spacing: .3px; color: var(--yellow); }
+body[data-divisa="riichi"] .prova h2.domanda { font-weight: 400; font-size: 24px; letter-spacing: .3px; }
+.par { white-space: pre-line; }
+.grande-tess { width: 92px; margin: 0 0 14px; }
+.opzioni { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+.opzioni.testi { grid-template-columns: 1fr; }
+body .btn.opz { justify-content: flex-start; text-align: left; font-size: 16px; text-transform: none; letter-spacing: 0; min-height: 48px; box-shadow: none; font-weight: 700; }
+body[data-divisa="hk"] .btn.opz { font-size: 20px; }
+body[data-divisa="riichi"] .btn.opz { font-size: 18px; font-weight: 400; }
+.opzioni.numeri .btn.opz { justify-content: center; font-size: 22px; }
+body .btn.giusta { background: var(--acc); color: var(--acc-fg); border-color: var(--line); }
+body .btn.giusta::before { content: "✓ "; }
+body .btn.sbagliata { border-style: dashed; text-decoration: line-through; opacity: .75; }
+body .btn.sbagliata::before { content: "✗ "; }
+body .btn.piccolo { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+.prova .azioni.due { margin-top: 12px; }
+.mano-v { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: flex-end; margin: 4px 0 8px; }
+.mano-v .nasc, .mano-v .fiori-v { display: flex; flex-wrap: wrap; gap: 3px; }
+.mano-v .tess { width: 30px; }
+.mano-v.scoperte { margin-top: 10px; }
+.comb { display: inline-flex; gap: 1px; padding-bottom: 3px; border-bottom: 3px solid var(--acc2); }
+.fiori-v { padding-bottom: 3px; border-bottom: 3px dotted var(--dim); }
+.tess.vince { outline: 3px dashed var(--acc2); outline-offset: 1px; }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px !important; }
+.chips span { border: 2px solid var(--line); padding: 2px 8px; font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; }
+.dora-v, .scarti-v { display: flex; flex-wrap: wrap; align-items: center; gap: 3px; margin: 4px 0 10px; }
+.dora-v span, .scarti-v span { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-right: 6px; }
+.dora-v .tess, .scarti-v .tess { width: 26px; }
+.riga-tessere.piccola .tess { width: 24px; }
+.riga-tessere.grande .tess { width: 34px; }
+.riga-tessere.grande { margin: 8px 0 12px; }
+.analisi { font-size: 14px; margin: 10px 0 4px !important; }
+.scelta-t { margin-top: 6px; }
+.conto { margin: 10px 0 6px; border-top: 2px solid var(--line); }
+.conto .riga { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border-bottom: 1px solid var(--line-soft); font-size: 14px; line-height: 1.25; }
+.conto .riga span:last-child { white-space: nowrap; font-weight: 700; }
+.conto .riga.tot { font-weight: 900; border-bottom: 0; font-size: 15px; }
+.esito .conto { border-color: currentColor; }
+.esito .azioni .btn { background: var(--acc); color: var(--acc-fg); }
+.esito .par { margin-top: 8px; }
+.esito.e0 { border-style: dashed; }
+
+/* ---------- tastiera di tessere ---------- */
+.tastiera { margin: 8px 0; }
+.tast-riga { display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 4px; margin-bottom: 4px; }
+.tastiera .tess { position: relative; }
+.tastiera .tess.sel { outline: 3px solid var(--sel); outline-offset: 0; transform: translateY(-2px); }
+.tastiera .tess:disabled { opacity: .3; }
+.tastiera .conta { position: absolute; right: -2px; top: -5px; min-width: 15px; height: 15px; padding: 0 3px; font: 700 11px/15px var(--corpo); font-style: normal; text-align: center; background: var(--acc); color: var(--acc-fg); border: 1px solid var(--line); line-height: 13px; }
+
+/* ---------- lezioni ---------- */
+.celle i.fatta { background: var(--acc2); }
+.celle.prog { gap: 2px; margin: 0 0 12px; border: 0 !important; }
+[data-divisa] .celle.prog i { height: 7px; width: auto; border-radius: 0; border: 0; background: var(--line-soft); outline: 0; justify-self: stretch; }
+[data-divisa] .celle.prog i.fatta { background: var(--acc2); }
+[data-divisa] .celle.prog i.ora { background: var(--acc); height: 11px; align-self: end; }
+.lez-lista { margin-top: 6px; }
+.lez { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 4px; padding: 12px 0; text-decoration: none; border-bottom: 1px solid var(--line-soft); }
+.lez-n { font-family: var(--titoli); font-size: 30px; font-weight: 900; line-height: 1; color: var(--acc2); }
+.lez-c { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.lez-t { font-family: var(--titoli); font-size: 18px; font-weight: 800; line-height: 1.1; }
+.lez-s { font-size: 13px; line-height: 1.3; color: var(--dim); }
+.lez-st { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-top: 3px; }
+.lez.ora { box-shadow: inset 5px 0 0 var(--acc); padding-left: 10px; }
+.lez.fatta .lez-n { color: var(--dim); }
+body[data-divisa="riichi"] .lez-t { font-weight: 400; font-size: 21px; text-transform: uppercase; }
+body[data-divisa="riichi"] .lez-n { font-weight: 400; color: var(--yellow); }
+body[data-divisa="hk"] .lez-t { font-size: 22px; text-transform: uppercase; font-weight: 700; color: var(--yellow); }
+body[data-divisa="hk"] .lez-n { color: var(--cyan); font-weight: 700; }
+body[data-divisa="hk"] .lez-s { font-size: 15px; }
+body[data-divisa="cinese"] .lez-t { letter-spacing: -.5px; font-size: 19px; }
+body[data-divisa="cinese"] .lez-n { color: var(--acc); }
+body[data-divisa="cinese"] .lez { border-bottom: 2px solid #000; }
+.lezione-host { display: block; }
+button.mini { text-align: left; border: 0; background: none; padding: 0; color: inherit; font-family: var(--corpo); }
+body[data-divisa="riichi"] button.mini { padding: 9px 10px; background: rgba(0,0,0,.28); }
+body[data-divisa="hk"] button.mini { padding: 9px 10px 10px; background: var(--night2); border-top: 4px solid var(--violet); }
+.oggi-resto { display: block; }
+body .prova h2.domanda { color: var(--fg); }
+body[data-divisa="hk"] .prova h2.domanda { color: var(--yellow); }
+body .btn.giusta:disabled { opacity: 1; }
+body .btn.sbagliata:disabled { opacity: .85; }
+
+/* ---------- Gioca: scelta della partita ---------- */
+.scelta-g { display: flex; flex-wrap: wrap; gap: 8px; }
+.scelta-g .btn { flex: 1 1 30%; flex-direction: column; align-items: flex-start; gap: 2px; text-align: left; justify-content: center; }
+.scelta-g .btn small { font-size: 11px; font-weight: 400; letter-spacing: 0; text-transform: none; opacity: .85; font-family: var(--corpo); }
+body[data-divisa="riichi"] .scelta-g .btn { font-size: 18px; }
+body[data-divisa="hk"] .scelta-g .btn { font-size: 19px; }
+.aiuti-g .btn { flex: 1 1 100%; flex-direction: row; justify-content: space-between; }
+.aiuti-g .btn::after { content: "spento"; font-size: 12px; opacity: .8; }
+.aiuti-g .btn.on::after { content: "acceso"; }
+
+/* ---------- Gioca: il tavolo ---------- */
+body.in-gioco .testata, body.in-gioco .regole, body.in-gioco .barra { display: none; }
+.gioco { display: flex; flex-direction: column; gap: 8px; padding: calc(8px + env(safe-area-inset-top)) 8px calc(12px + env(safe-area-inset-bottom)); flex: 1; min-width: 0; }
+.g-barra { display: flex; align-items: center; gap: 8px; min-height: 40px; }
+.g-et b { display: block; font-family: var(--titoli); font-size: 17px; line-height: 1.05; }
+.g-et small { font-size: 11px; color: var(--dim); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; }
+.g-dora { display: flex; align-items: center; gap: 2px; margin-left: auto; }
+.g-dora span:first-child { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; margin-right: 3px; }
+.g-dora .tess { width: 18px; }
+.g-barra .btn:last-child { margin-left: auto; }
+.g-dora ~ .btn { margin-left: 0 !important; }
+.g-aiuti { display: flex; gap: 6px; }
+.g-aiuti .btn { flex: 1; }
+.g-tavolo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.g-pann { border: 2px solid var(--line-soft); background: var(--card); padding: 4px; min-width: 0; min-height: 92px; }
+.g-pann.io { border-color: var(--line); }
+.g-pann.turno { border-color: var(--acc2); box-shadow: inset 0 0 0 1px var(--acc2); }
+.g-chi { display: flex; align-items: center; gap: 5px; font-size: 12px; margin-bottom: 3px; min-width: 0; }
+.g-chi .nome { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+.g-chi .pt { margin-left: auto; font-weight: 900; font-family: var(--titoli); }
+.vento { flex: none; width: 18px; height: 18px; display: inline-flex; align-items: center; justify-content: center; background: var(--fg); color: var(--bg); font: 700 12px/1 var(--corpo); }
+.vento.mazz { background: var(--acc); color: var(--acc-fg); }
+.asta { flex: none; font-style: normal; font: 700 10px/1 var(--corpo); padding: 2px 3px; background: var(--ko); color: #000; }
+.g-mel { display: flex; flex-wrap: wrap; gap: 3px 6px; margin-bottom: 3px; }
+.g-mel:empty { display: none; }
+.g-mel .tess { width: 14px; }
+.g-mel .comb { border-bottom-width: 2px; }
+.g-scarti { display: flex; flex-wrap: wrap; gap: 2px; align-content: flex-start; }
+.g-scarti .tess { width: 19px; }
+.g-scarti .tess.ultima { outline: 2px solid var(--acc2); outline-offset: 0; }
+.g-scarti .tess.riichi-s { box-shadow: 0 3px 0 var(--ko); margin-bottom: 3px; }
+.tess.nuova { animation: cade .16s ease-out; }
+@keyframes cade { from { transform: translateY(-8px) scale(1.25); opacity: .3; } to { transform: none; opacity: 1; } }
+.g-msg { min-height: 48px; font-size: 13px; line-height: 1.3; }
+.g-msg p { margin: 0 0 3px; font-size: 13px; }
+.g-msg .titolo { font-weight: 700; font-size: 14px; }
+.g-msg .cons b, .g-msg .att b { color: var(--acc2); }
+.g-msg .peric { color: var(--ko); }
+body[data-divisa="cinese"] .g-msg .cons b, body[data-divisa="cinese"] .g-msg .att b { color: var(--acc); }
+.g-mano { margin-top: 0; }
+body[data-divisa] .g-mano { gap: 6px 3px; padding: 10px 0 4px; border: 0; }
+.g-mano .tess { position: relative; }
+.g-mano .tess.consigliata { outline: 3px dashed var(--acc2); outline-offset: 1px; }
+body[data-divisa="cinese"] .g-mano .tess.consigliata { outline-color: var(--acc); }
+.g-mano .tess.spenta { opacity: .4; }
+.g-mano .tess.pericolo::after { content: "!"; position: absolute; top: -5px; left: -4px; width: 16px; height: 16px; background: #e0201b; color: #fff; font: 900 12px/16px var(--corpo); text-align: center; border: 1px solid #000; }
+.g-mano .tess:disabled { cursor: default; }
+.g-az { display: flex; flex-wrap: wrap; gap: 8px; }
+.g-az .btn { flex: 1 1 auto; min-height: 54px; }
+.g-az .btn .bt-t { display: inline-flex; align-items: center; gap: 3px; }
+.g-az .btn .bt-t .tess { width: 22px; }
+.g-az .btn.vinci { animation: pulsa 1s ease-in-out infinite alternate; }
+@keyframes pulsa { to { transform: scale(1.03); } }
+.bt-t .tess.chiam { outline: 2px solid #fff; outline-offset: 0; opacity: .8; }
+@media (prefers-reduced-motion: reduce) { .tess.nuova, .g-az .btn.vinci { animation: none; } }
+.g-fine .blocco { margin-top: 10px; }
+body[data-divisa="cinese"] .g-fine .blocco { margin-top: 0; }
+.tabella .riga.piu span:last-child { font-weight: 900; color: var(--acc2); }
+body[data-divisa="cinese"] .tabella .riga.piu span:last-child { color: var(--acc); }
+.dett summary { font-size: 13px; padding: 8px 0; }
+.g-prossima { padding: 12px 0 0; }
+.g-prossima .btn { flex: 1; min-height: 56px; }
+
+.g-mel .fiori-v { display: flex; flex-wrap: wrap; gap: 2px; }
+.g-msg { min-height: 40px; }
+
+/* ---------- Contapunti ---------- */
+.conta-tabs { padding: 12px 16px 0; }
+.conta-tabs .scelta-g .btn { flex-direction: row; justify-content: center; text-align: center; }
+body[data-divisa="cinese"] .conta-tabs { padding: 0; border-bottom: 3px solid #000; }
+body[data-divisa="cinese"] .conta-tabs .scelta-g { gap: 0; }
+body[data-divisa="cinese"] .conta-tabs .btn { border: 0; border-right: 2px solid #000; }
+.conta-mano .nasc { gap: 4px; }
+.conta-mano .tess { width: 34px; }
+.conta-mano .tess.sel { transform: translateY(-6px); outline: 3px solid var(--sel); }
+.conta-mano .vuota { width: 34px; height: 46px; border: 2px dashed var(--line-soft); display: block; }
+.conta-comb { display: flex; flex-wrap: wrap; gap: 10px; margin: 6px 0; }
+.conta-g { display: inline-flex; align-items: center; gap: 4px; }
+.conta-g .comb .tess { width: 24px; }
+.conta-g .x { width: 28px; height: 28px; border: 2px solid var(--line); background: none; color: inherit; font-size: 18px; line-height: 1; }
+.cond-g .btn { text-align: left; }
+.cond-g .btn::after { content: "no"; }
+.cond-g .btn.on::after { content: "sì"; }
+.fiori-scelta .tess { width: 30px; }
+.fiori-scelta .tess.sel { outline: 3px solid var(--sel); transform: translateY(-3px); }
+.dora-sel { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; margin: 10px 0; }
+.dora-sel .etichetta { flex: 1 1 100%; margin: 0 0 4px !important; }
+.dora-sel .tess { width: 28px; }
+.campo.mezzo { flex: 1; margin: 0; }
+.campo select { width: 100%; font: 16px/1.3 var(--corpo); padding: 10px 8px; border: 2px solid var(--line); background: var(--campo-bg); color: var(--fg); border-radius: 0; }
+.tabella.segna .riga { font-size: 18px; font-weight: 700; align-items: center; }
+.tabella.segna .vento { display: inline-flex; vertical-align: middle; }
+.segm.x4 .btn { flex: 1 1 20%; }
+body .azioni.due.una { grid-template-columns: 1fr; }
+body[data-divisa] .g-mano .tess.pescata { transform: none; }
+body[data-divisa] .g-mano .tess.pescata.sel, body[data-divisa] .g-mano .tess.sel { transform: translateY(-9px); }
+body[data-divisa] .g-mano .tess.pescata.scartata { transform: none; }
+.tastiera .conta { right: 0; top: -4px; }
+body .btn.opz:disabled { opacity: .65; }
+body .btn.giusta:disabled { opacity: 1; }
+body[data-divisa] .btn.giusta { background: var(--acc); color: var(--acc-fg); border-color: var(--line); }
+body[data-divisa="riichi"] .btn.giusta { border-color: var(--ink); }

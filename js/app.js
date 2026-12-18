@@ -1,0 +1,109 @@
+// ===== Navigazione, testata, divisa =====
+const VISTE = {
+  scegli: vistaScegli, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
+  sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni,
+};
+const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
+const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
+
+function go(route) { if (location.hash.slice(1) === route) render(); else location.hash = route; }
+
+// La divisa (grafica) segue il regolamento scelto; la scelta iniziale e i regolamenti senza divisa propria vestono Lacca
+function divisaAttuale(id) {
+  if (id === 'scegli') return DIVISA_COMUNE;
+  const R = REGOLE[Store.data.regola];
+  return R ? R.divisa : DIVISA_COMUNE;
+}
+function applicaDivisa(id) {
+  const dv = divisaAttuale(id);
+  document.body.dataset.divisa = dv;
+  const tc = $('meta[name="theme-color"]');
+  if (tc) tc.content = ({ riichi: '#3d1d0c', hk: '#07060e', cinese: '#d4001a' })[dv];
+}
+function cambiaRegola(id) {
+  Store.data.regola = id; Store.save();
+  render();
+}
+
+function costruisciTestata() {
+  const t = $('#testata'); t.innerHTML = '';
+  const d = new Date(), R = REGOLE[Store.data.regola];
+  const serie = Store.streak();
+  t.append(
+    h('div', { class: 't-sx' },
+      h('h1', { class: 'marchio' }, h('span', {}, 'MA'), h('span', {}, 'JIANG')),
+      h('p', { class: 't-data' },
+        h('span', { class: 'gl' }, GIORNI[d.getDay()]),
+        h('span', { class: 'dn' }, `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`),
+        h('span', { class: 'gs' }, GS[d.getDay()]), h('span', { class: 'ms' }, MS[d.getMonth()]), h('span', { class: 'nn' }, String(d.getDate())),
+        serie ? h('span', { class: 'serie' }, plural(serie, 'giorno', 'giorni') + ' di fila') : null)),
+    h('div', { class: 't-han', 'aria-hidden': 'true' }, R ? R.hanInsegna : '麻將'));
+}
+function costruisciRegole() {
+  const r = $('#regole'); r.innerHTML = '';
+  for (const id of ORDINE_REGOLE) {
+    const R = REGOLE[id], on = Store.data.regola === id;
+    r.append(h('button', { class: 'regola' + (on ? ' on' : ''), type: 'button', role: 'radio', 'aria-checked': String(on), 'data-r': id, onclick: () => cambiaRegola(id) },
+      h('b', { 'aria-hidden': 'true' }, R.han), h('span', {}, R.nome)));
+  }
+}
+function costruisciBarra() {
+  const b = $('#barra'); b.innerHTML = '';
+  for (const [id, label, ic] of NAV) {
+    const a = h('a', { href: '#' + id, 'data-v': id });
+    const sv = document.createElementNS(SVGNS, 'svg'); sv.setAttribute('aria-hidden', 'true');
+    sv.innerHTML = `<use href="#${ic}"/>`;
+    a.append(sv, h('span', {}, label));
+    b.append(a);
+  }
+}
+function setNav(id) { $$('#barra a').forEach(a => { const on = a.dataset.v === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function refreshChrome() {
+  if (!$('#testata')) return;
+  costruisciTestata();
+}
+
+function render() {
+  const [id0, ...args] = (location.hash.slice(1) || '').split('/');
+  let id = VISTE[id0] ? id0 : (Store.data.regola ? 'oggi' : 'scegli');
+  // senza regolamento si parte sempre dalla scelta
+  if (!Store.data.regola) id = 'scegli';
+  if (location.hash.slice(1) !== id && !VISTE[id0]) history.replaceState(null, '', '#' + id);
+  applicaDivisa(id);
+  document.body.classList.toggle('scegli', id === 'scegli');
+  document.body.classList.remove('in-gioco');
+  if (window.MJ_giocoStop) window.MJ_giocoStop();   // chi stava giocando esce dalla partita (resta salvata)
+  document.body.dataset.vista = id;
+  costruisciTestata(); costruisciRegole();
+  const main = $('#main'); main.innerHTML = '';
+  const view = h('div', { class: 'view view-' + id });
+  main.append(view);
+  setNav(['sfida', 'progressi', 'impostazioni', 'scegli'].includes(id) ? '' : id);
+  VISTE[id](view, ...args.map(decodeURIComponent));
+  window.scrollTo(0, 0);
+}
+
+function boot() {
+  Store.init(); Sync.load();
+  MJ.ui.monta();
+  costruisciBarra();
+  // online: si scaricano i progressi all'avvio e ogni volta che l'app torna in primo piano
+  if (Sync.on && Sync.logged) {
+    Sync.pull().then(() => { const id = (location.hash.slice(1) || 'oggi').split('/')[0]; if (!['oggi', 'scegli'].includes(id)) render(); else refreshChrome(); });
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Sync.pull(); });
+  }
+  window.addEventListener('hashchange', render);
+  render();
+  // in locale il service worker si attiva solo con ?sw (altrimenti ogni modifica arriva in ritardo)
+  // e non quando la pagina è mostrata dentro un'altra pagina (anteprime, collaudo)
+  const local = /^(localhost|127\.0\.0\.1)$/.test(location.hostname);
+  let framed = true; try { framed = window.self !== window.top; } catch (e) { }
+  if ('serviceWorker' in navigator && location.protocol !== 'file:' && !framed && (!local || location.search.includes('sw'))) {
+    const hadController = !!navigator.serviceWorker.controller;
+    // quando arriva una versione nuova, la pagina si ricarica da sola una volta
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
+  }
+}
+boot();
