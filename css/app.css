@@ -369,3 +369,7 @@ body[data-divisa="hk"] {
 [data-divisa="hk"] .tabella .riga { font-size: 16px; }
 [data-divisa="hk"] .campo > span, [data-divisa="hk"] .etichetta { color: var(--cyan); }
 [data-divisa="hk"] .toast { font-size: 16px; }
+
+/* fuori dalla pagina: sprite delle icone e avviso senza JavaScript */
+.sprite{position:absolute}
+.senza-js{padding:24px}
