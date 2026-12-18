@@ -383,7 +383,7 @@ body[data-divisa="hk"] {
    da 1024 px: computer (barra laterale fissa, pagine su più colonne, scorre solo l'area #main).
    Le regole comuni hanno davanti body[data-divisa] per vincere su quelle delle divise; sotto, i ritocchi per divisa.
    ========================================================= */
-.barra a.sec, .lez-indice { display: none; }
+.barra a.sec, .lez-indice, .oggi-inpiu { display: none; }
 
 /* ---------- tablet ---------- */
 @media (min-width: 700px) and (max-width: 1023.98px) {
@@ -453,8 +453,37 @@ body[data-divisa="hk"] {
   /* Oggi: l'esercizio grande al centro, a destra i giri, la lezione e i progressi */
   .view-oggi { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; }
   .view-oggi > .blocco { grid-column: 1 / -1; }
-  .oggi-host { grid-column: 1; min-width: 0; }
-  .oggi-resto { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+  /* tre righe: l'esercizio con la colonna a destra, poi a tutta larghezza il giro di oggi, la tessera del giorno e la lezione */
+  .view-oggi { grid-template-rows: auto 1fr; }
+  .oggi-host { grid-column: 1; grid-row: 1; min-width: 0; }
+  .oggi-resto { grid-column: 2; grid-row: 1; display: flex; flex-direction: column; min-width: 0; }
+  .view-oggi > .blocco ~ .oggi-host, .view-oggi > .blocco ~ .oggi-resto { grid-row: 2; }
+  .view-oggi > .blocco ~ .oggi-inpiu { grid-row: 3; }
+
+  /* sotto l'esercizio: il giro di oggi, la tessera del giorno, una pagina della lezione */
+  .oggi-inpiu { grid-column: 1 / -1; grid-row: 2; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); align-items: stretch; align-self: start; min-width: 0; }
+  .oggi-inpiu > .blocco[data-n="LEZIONE"] { min-width: 0; }
+  .oggi-inpiu > .blocco { min-width: 0; }
+  .giro-oggi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 4px; }
+  .go-c { display: grid; grid-template-columns: 38px minmax(0, 1fr); grid-template-rows: auto auto; column-gap: 8px; align-items: baseline; padding: 8px 10px 7px; border: 2px solid var(--line-soft); }
+  .go-n { grid-row: 1 / span 2; font-family: var(--titoli); font-size: 26px; font-weight: 900; line-height: 1; color: var(--dim); }
+  .go-t { font-weight: 700; font-size: 15px; line-height: 1.15; }
+  .go-s { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--dim); }
+  .go-c.ora { border-color: var(--acc2); box-shadow: inset 5px 0 0 var(--acc2); }
+  .go-c.ora .go-n, .go-c.ora .go-s, .go-c.fatto .go-s { color: var(--acc2); }
+  .go-c.fatto .go-n { color: var(--fg); }
+  .go-p { margin: 10px 0 0 !important; }
+  .tg { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 16px; align-items: start; margin-top: 4px; }
+  .tg-t .tess { width: 96px; }
+  .tg-c p { margin: 0 0 6px !important; }
+  body[data-divisa] .tg-c .tg-nome { font-family: var(--titoli); font-size: 24px; font-weight: 900; line-height: 1.05; }
+  body[data-divisa] .tg-c .tg-han { font-family: var(--han); font-size: 30px; font-weight: 700; line-height: 1.1; color: var(--acc); }
+  .tg-l { display: inline-block; margin-top: 4px; font-size: 13px; font-weight: 700; text-underline-offset: 3px; }
+  .lp h3 { margin: 2px 0 6px; font-family: var(--titoli); font-size: 19px; line-height: 1.1; }
+  .lp-testo { display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden; }
+  .lp-t .tess { width: 36px; }
+  .lp-t.fitta .tess { width: 26px; }
+  .lp .azioni { margin-top: 8px; }
   .oggi-host .blocco-c { max-width: 1180px; }
 
   /* Lezioni: intestazione e percorso affiancati, le lezioni in schede */
@@ -512,7 +541,16 @@ body[data-divisa="hk"] {
   [data-divisa="cinese"] .blocco-c { padding: 18px 26px 22px; }
   [data-divisa="cinese"] h2 { font-size: 32px; }
   /* le colonne sono separate da righe nere spesse, come la griglia del telefono */
-  [data-divisa="cinese"] .view-oggi { background: linear-gradient(#000, #000) no-repeat right 340px top / 3px 100%; }
+  [data-divisa="cinese"] .oggi-resto { border-left: 3px solid #000; }
+  [data-divisa="cinese"] .oggi-inpiu { border-top: 3px solid #000; margin-top: -3px; }
+  [data-divisa="cinese"] .oggi-inpiu > .blocco { border-bottom: 3px solid #000; }
+  [data-divisa="cinese"] .oggi-inpiu > .blocco + .blocco { border-left: 3px solid #000; }
+  [data-divisa="cinese"] .go-c { border: 2px solid #000; }
+  [data-divisa="cinese"] .go-c.ora { background: #000; color: #fff; box-shadow: none; }
+  [data-divisa="cinese"] .go-c.ora .go-n, [data-divisa="cinese"] .go-c.ora .go-s { color: #fff; }
+  [data-divisa="cinese"] .go-c.fatto .go-s { color: var(--acc); }
+  body[data-divisa="cinese"] .tg-c .tg-nome { letter-spacing: -.8px; }
+  [data-divisa="cinese"] .lp h3 { font-weight: 900; letter-spacing: -.4px; }
   [data-divisa="cinese"] .view-lezione { background: linear-gradient(#000, #000) no-repeat 300px 0 / 3px 100%; }
   [data-divisa="cinese"] .view-lezione > .pagina, [data-divisa="cinese"] .view-lezione .lezione-host, [data-divisa="cinese"] .view-lezione > .piede { margin-left: 3px; }
   [data-divisa="cinese"] .lez-indice .li { border-bottom: 2px solid #000; }
@@ -546,6 +584,15 @@ body[data-divisa="hk"] {
   [data-divisa="riichi"] .blocco { padding: 26px 40px 10px; }
   [data-divisa="riichi"] .oggi-resto .blocco { padding: 26px 28px 6px 4px; }
   [data-divisa="riichi"] .oggi-resto { padding-bottom: 20px; }
+  [data-divisa="riichi"] .oggi-inpiu { padding: 14px 28px 28px 40px; gap: 18px; }
+  [data-divisa="riichi"] .oggi-inpiu .blocco { padding: 14px 16px 14px; background: rgba(0, 0, 0, .28); border-top: 4px solid var(--yellow); }
+  [data-divisa="riichi"] .go-c { border-color: rgba(255, 255, 255, .25); background: rgba(0, 0, 0, .18); }
+  [data-divisa="riichi"] .go-n, body[data-divisa="riichi"] .tg-c .tg-nome, [data-divisa="riichi"] .lp h3 { font-weight: 400; text-transform: uppercase; }
+  [data-divisa="riichi"] .go-c.ora { background: var(--red); border-color: var(--yellow); box-shadow: 4px 4px 0 var(--ink); }
+  [data-divisa="riichi"] .go-c.ora .go-n, [data-divisa="riichi"] .go-c.ora .go-s { color: var(--yellow); }
+  body[data-divisa="riichi"] .tg-c .tg-han { color: var(--yellow); }
+  [data-divisa="riichi"] .tg-l { color: var(--yellow); }
+  [data-divisa="riichi"] .tg-t .tess { filter: drop-shadow(4px 4px 0 rgba(0, 0, 0, .45)); }
   [data-divisa="riichi"] .view-lezione .blocco { padding-left: 40px; }
   [data-divisa="riichi"] .lez-indice { background: rgba(0, 0, 0, .22); min-height: 100%; }
   [data-divisa="riichi"] .lez-indice .li-t { font-family: var(--titoli); font-size: 17px; letter-spacing: .5px; text-transform: uppercase; }
@@ -570,6 +617,21 @@ body[data-divisa="hk"] {
   [data-divisa="hk"] .blocco { margin: 34px 40px 0; padding: 24px 22px 20px; }
   [data-divisa="hk"] .oggi-resto .blocco { margin-left: 4px; margin-right: 32px; padding: 20px 16px 16px; }
   [data-divisa="hk"] .view { padding-bottom: 34px; }
+  [data-divisa="hk"] .oggi-inpiu { gap: 0 28px; padding: 0 32px 0 40px; }
+  [data-divisa="hk"] .oggi-inpiu > .blocco { margin: 30px 0 0; padding: 20px 16px 14px; }
+  [data-divisa="hk"] .go-c { padding-top: 6px; padding-bottom: 5px; }
+  [data-divisa="hk"] .oggi-inpiu > .blocco:nth-child(2) { border-color: var(--pink); }
+  [data-divisa="hk"] .oggi-inpiu > .blocco:nth-child(2)::before { background: var(--pink); }
+  [data-divisa="hk"] .oggi-inpiu > .blocco:nth-child(3) { border-color: var(--yellow); }
+  [data-divisa="hk"] .oggi-inpiu > .blocco:nth-child(3)::before { background: var(--yellow); }
+  [data-divisa="hk"] .go-c { border-color: #2c2650; background: #000; }
+  [data-divisa="hk"] .go-t { font-size: 18px; }
+  [data-divisa="hk"] .go-c.ora { border-color: var(--yellow); box-shadow: 4px 4px 0 var(--violet); }
+  [data-divisa="hk"] .go-c.fatto .go-n { color: var(--cyan); }
+  body[data-divisa="hk"] .tg-c .tg-nome { color: var(--yellow); text-transform: uppercase; font-weight: 700; }
+  body[data-divisa="hk"] .tg-c .tg-han { color: var(--pink); }
+  [data-divisa="hk"] .tg-l { color: var(--cyan); }
+  [data-divisa="hk"] .lp h3 { color: var(--yellow); text-transform: uppercase; font-weight: 700; font-size: 22px; }
   [data-divisa="hk"] .lez-indice .li-t { font-size: 18px; text-transform: uppercase; letter-spacing: .5px; }
   [data-divisa="hk"] .lez-indice .li.aperta { background: var(--cyan); color: var(--night); }
   [data-divisa="hk"] .lez-indice { border-right: 2px solid #2c2650; min-height: 100%; }
@@ -577,7 +639,18 @@ body[data-divisa="hk"] {
 }
 @media (min-width: 1360px) {
   .view-oggi { grid-template-columns: minmax(0, 1fr) 380px; }
-  [data-divisa="cinese"] .view-oggi { background-position: right 380px top; }
+}
+@media (min-width: 1680px) {
+  .tg { grid-template-columns: 132px minmax(0, 1fr); gap: 22px; }
+  .tg-t .tess { width: 132px; }
+  body[data-divisa] .tg-c .tg-nome { font-size: 30px; }
+  body[data-divisa] .tg-c .tg-han { font-size: 40px; }
+  .lp-t .tess { width: 50px; }
+  .lp-t.fitta .tess { width: 34px; }
+  .go-c { padding: 13px 14px 12px; grid-template-columns: 50px minmax(0, 1fr); }
+  .go-n { font-size: 32px; }
+  body[data-divisa] .go-t { font-size: 19px; }
+  .lp h3 { font-size: 24px; }
 }
 
 /* passaggio del mouse (solo dove c'è un mouse: sul telefono non cambia niente) */

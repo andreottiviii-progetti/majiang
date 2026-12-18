@@ -44,8 +44,10 @@ function vistaOggi(view) {
       h('div', { class: 'azioni' }, btn('Ok', () => { Store.data.seen.dedica = true; Store.save(); c.remove(); }, 'primary')));
     view.prepend(c);
   });
+  // sul computer, sotto l'esercizio: il giro di oggi, la tessera del giorno, una pagina della lezione (sul telefono nascosto)
+  const inPiu = h('div', { class: 'oggi-inpiu' });
   const resto = h('div', { class: 'oggi-resto' });
-  view.append(resto);
+  view.append(resto, inPiu);
   const tornaOggi = () => { disegnaOggi(host); disegnaResto(); suInizio(); };
   function disegnaResto() {
     resto.innerHTML = '';
@@ -70,9 +72,55 @@ function vistaOggi(view) {
         h('div', {}, h('div', { class: 'v' }, String(Store.tessereNote()), h('small', {}, '/' + R.tessere)), h('div', { class: 'k' }, 'tessere note')),
         h('div', {}, h('div', { class: 'v' }, String(Store.r().esercizi.fatti)), h('div', { class: 'k' }, 'esercizi')))),
       piede());
+    disegnaInPiu(inPiu, reg);
   }
   disegnaOggi(host, disegnaResto);
   disegnaResto();
+}
+
+// ---------- sul computer, sotto l'esercizio (solo dati già esistenti: banco degli esercizi, tessere, lezioni) ----------
+const OGGI_TIPI = { riconosci: 'Riconosci la tessera', scarta: 'Quale scarti', attese: 'Che cosa aspetti', punti: 'Conta i punti', scelta: 'Domanda', tocca: 'Trova le tessere', completa: 'Mano completa?' };
+function disegnaInPiu(el, reg) {
+  el.innerHTML = '';
+  const st = statoOggi(), banco = OGGI.banco(reg), T = MJ.tessere;
+  // 1. il giro di oggi: i tre esercizi, fatti, in corso, da fare
+  const fatti = Math.min(st.pos, st.ids.length);
+  const giro = h('div', { class: 'giro-oggi' }, ...st.ids.map((id, i) => {
+    const E = banco.find(e => e.id === id) || {}, stato = i < st.pos ? 'fatto' : (i === st.pos ? 'ora' : 'poi');
+    const p = st.esiti[i] || 0;
+    return h('div', { class: 'go-c ' + stato },
+      h('span', { class: 'go-n' }, String(i + 1).padStart(2, '0')),
+      h('span', { class: 'go-t' }, OGGI_TIPI[E.tipo] || 'Esercizio'),
+      h('span', { class: 'go-s' }, stato === 'fatto' ? (p ? '✓ ' + plural(p, 'perla', 'perle') : '✓ fatto') : stato === 'ora' ? 'adesso' : 'dopo'));
+  }));
+  const perleOggi = st.esiti.reduce((a, b) => a + b, 0);
+  // 2. la tessera del giorno: decisa dalla data, con il nome, gli ideogrammi, la scritta del set e la prima lezione che la mostra
+  const tutte = codiciTessere(reg), c = tutte[Math.floor(MJ.tavolo.rng(`tessera-${reg}-${today()}`)() * tutte.length)], id = T.id(c);
+  const note = Store.r(reg).note[c] || 0;
+  const perc = LEZ.percorso(reg);
+  const dove = perc.find(l => l.passi.some(p => ['tessere', 'mano', 'tessera'].some(k => p[k] && MJ.ui.analizza(p[k]).includes(c))));
+  const tessera = h('div', { class: 'tg' }, h('div', { class: 'tg-t' }, MJ.ui.tessera(c)),
+    h('div', { class: 'tg-c' },
+      h('p', { class: 'tg-nome' }, T.nome(id)),
+      h('p', { class: 'tg-han', lang: 'zh' }, T.cinese(id)),
+      id >= 27 ? h('p', { class: 'dim small' }, `Sul set: ${T.scrittaSet(id)}`) : null,
+      h('p', { class: 'small' }, note >= 2 ? `La riconosci: giusta ${note} volte.` : note ? 'Riconosciuta una volta: ancora una per saperla.' : 'Non l\'hai ancora riconosciuta negli esercizi.'),
+      dove ? h('a', { class: 'tg-l', href: '#lezioni/' + dove.n }, `Lezione ${dove.n}: ${dove.titolo}`) : null));
+  // 3. una pagina della lezione in corso (la prossima schermata di testo con tessere)
+  const l = LEZ.prossima(reg) || perc[perc.length - 1], u = Store.unita(LEZ.chiaveStato(l), reg);
+  const testi = l.passi.map((p, i) => [p, i]).filter(([p]) => p.tipo === 'testo');
+  const scelto = testi.find(([p, i]) => i >= (u.pos || 0) && p.tessere) || testi.find(([p]) => p.tessere) || testi[0];
+  let pagina = null;
+  if (scelto) {
+    const [p] = scelto, tess = p.tessere ? MJ.ui.analizza(p.tessere) : [];
+    pagina = h('div', { class: 'lp' }, h('h3', {}, p.titolo || l.titolo), h('p', { class: 'lp-testo' }, String(p.testo || '').split(/\n\n+/)[0]),
+      tess.length ? h('div', { class: 'riga-tessere lp-t' + (tess.length > 9 ? ' fitta' : '') }, ...tess.map(x => MJ.ui.tessera(x))) : null,
+      h('div', { class: 'azioni' }, btn(u.pos ? 'Riprendi la lezione' : 'Leggi la lezione', () => go('lezioni/' + l.n), 'alt piccolo')));
+  }
+  el.append(
+    blocco('GIRO', tag('Esercizi di oggi', `${fatti} / ${st.ids.length}`), giro, h('p', { class: 'small dim go-p' }, perleOggi ? `Oggi con gli esercizi: ${plural(perleOggi, 'perla', 'perle')}.` : 'Due perle per la scelta migliore, una per una buona.')),
+    blocco('TESSERA', tag('Tessera del giorno', shortDate(today())), tessera),
+    pagina ? blocco('LEZIONE', tag(`Dalla lezione ${l.n}`, l.titolo), pagina) : null);
 }
 
 // ---------- i tre esercizi del giorno ----------
