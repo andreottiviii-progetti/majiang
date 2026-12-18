@@ -16,7 +16,7 @@ function intestazione(kicker, titolo, lede) {
 function esempio(codici) { return h('div', { class: 'riga-tessere' }, ...codici.map(c => MJ.ui.tessera(c))); }
 const regolaAttuale = () => REGOLE[Store.data.regola] || REGOLE.riichi;
 function piede() {
-  return h('nav', { class: 'piede', 'aria-label': 'Altre schermate' },
+  return h('nav', { class: 'piede altre', 'aria-label': 'Altre schermate' },
     ...[['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']].map(([id, t]) => h('a', { href: '#' + id, 'data-v': id }, t)));
 }
 

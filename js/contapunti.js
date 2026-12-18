@@ -38,7 +38,7 @@ function vistaContapunti(view) {
   view.append(tabs, host, piede());
   function disegna() {
     tabs.replaceChildren(contaSegm([['mano', 'Calcola una mano'], ['partita', 'Segnapunti']], C.tab, v => { C.tab = v; contaSalva(reg, C); disegna(); }));
-    host.replaceChildren();
+    host.replaceChildren(); host.className = 'conta-host tab-' + C.tab;   // la classe serve al computer (colonne diverse)
     if (C.tab === 'mano') contaMano(host, C, reg, disegna);
     else contaPartita(host, C, reg, disegna);
   }

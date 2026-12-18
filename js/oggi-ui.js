@@ -46,17 +46,17 @@ function vistaOggi(view) {
   });
   const resto = h('div', { class: 'oggi-resto' });
   view.append(resto);
-  const tornaOggi = () => { disegnaOggi(host); disegnaResto(); window.scrollTo(0, 0); };
+  const tornaOggi = () => { disegnaOggi(host); disegnaResto(); suInizio(); };
   function disegnaResto() {
     resto.innerHTML = '';
     const senzaFiori = R.tessere === 34, st = statoOggi(), prossima = LEZ.prossima(reg), fatte = LEZ.fatte(reg), perc = LEZ.percorso(reg);
     resto.append(
       blocco('ANCHE', h('div', { class: 'altri' },
-        h('button', { class: 'mini', type: 'button', onclick: () => { host.scrollIntoView(); disegnaRiconosci(host, tornaOggi); window.scrollTo(0, 0); } },
+        h('button', { class: 'mini', type: 'button', onclick: () => { host.scrollIntoView(); disegnaRiconosci(host, tornaOggi); suInizio(); } },
           h('h3', {}, 'Riconosci le tessere'),
           h('div', { class: 'riga-tessere' }, ...(senzaFiori ? ['6z', '5z', '4z'] : ['6z', '5z', 'f5']).map(c => MJ.ui.tessera(c))),
           h('small', {}, st.ric.giri ? `GIRI OGGI: ${st.ric.giri}` : 'UN GIRO DA 8')),
-        h('button', { class: 'mini', type: 'button', onclick: () => { disegnaManca(host, tornaOggi); window.scrollTo(0, 0); } },
+        h('button', { class: 'mini', type: 'button', onclick: () => { disegnaManca(host, tornaOggi); suInizio(); } },
           h('h3', {}, 'Quale ti manca?'),
           h('div', { class: 'riga-tessere' }, ...['4s', '5s'].map(c => MJ.ui.tessera(c))),
           h('small', {}, st.manca.giri ? `GIRI OGGI: ${st.manca.giri}` : 'UN GIRO DA 5')))),
@@ -89,7 +89,7 @@ function disegnaOggi(host, dopo) {
     Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
     if (info.punti) Store.addPerle(info.punti); else Store.save();
     disegnaOggi(host, dopo); if (dopo) dopo();
-    window.scrollTo(0, 0);
+    suInizio();
   } });
   host.append(blocco('OGGI', tag('Esercizio del giorno', `${st.pos + 1} / ${st.ids.length}`), el));
 }
@@ -113,7 +113,7 @@ function disegnaExtra(host, st, dopo) {
   const el = MJ.comp.prova(E, { reg, avanti: ex.pos + 1 >= ex.ids.length ? 'Finito' : 'Avanti', onFine: info => {
     ex.pos++; OGGI.ricorda(reg, E.id);
     Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
-    Store.save(); disegnaOggi(host, dopo); window.scrollTo(0, 0);
+    Store.save(); disegnaOggi(host, dopo); suInizio();
   } });
   host.append(blocco('ALLENAMENTO', tag('Senza perle', `${ex.pos + 1} / ${ex.ids.length}`), el));
 }
@@ -153,7 +153,7 @@ function disegnaRiconosci(host, indietro) {
     const c = scelte[i], opz = MJ.tavolo.mescola([c].concat(distrattori(c, tutte, rnd, 3)), rnd);
     const passo = { tipo: 'riconosci', domanda: 'Che tessera è?', tessera: c, opzioni: opz, risposta: c, spiegazione: '' };
     const el = MJ.comp.prova(passo, { reg, avanti: i + 1 >= scelte.length ? 'Finito' : 'Avanti', onFine: info => {
-      Store.registraEsercizio(info.punti, [c]); if (info.ok) ok++; i++; avanti(); window.scrollTo(0, 0);
+      Store.registraEsercizio(info.punti, [c]); if (info.ok) ok++; i++; avanti(); suInizio();
     } });
     host.append(blocco('RICONOSCI', tag('Riconosci le tessere', `${i + 1} / ${scelte.length}`), el, h('div', { class: 'azioni' }, btn('Esci', indietro, 'alt piccolo'))));
   }
@@ -209,7 +209,7 @@ function disegnaManca(host, indietro) {
     const pool = MJ.tavolo.mescola(prese.concat(sbagliate), rnd);
     const passo = { tipo: 'tocca', domanda: 'Hai la mano pronta: quale tessera ti fa vincere?', tessere: pool.join(' '), risposta: giuste, spiegazione: `Ti fanno vincere: ${giuste.map(MJ.ui.nome).join(', ')}.` };
     const el = MJ.comp.prova(passo, { reg, avanti: i + 1 >= GIRO_MANCA ? 'Finito' : 'Avanti', onFine: info => {
-      Store.registraEsercizio(info.punti, info.ok ? giuste : []); if (info.ok) ok++; i++; avanti(); window.scrollTo(0, 0);
+      Store.registraEsercizio(info.punti, info.ok ? giuste : []); if (info.ok) ok++; i++; avanti(); suInizio();
     } });
     const mano = MJ.comp.vediMano(q.mano);
     el.querySelector('.domanda').after(mano);

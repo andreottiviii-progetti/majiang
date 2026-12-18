@@ -4,6 +4,7 @@ const VISTE = {
   sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni,
 };
 const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
+const NAV_ALTRE = [['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']];
 const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
 function go(route) { if (location.hash.slice(1) === route) render(); else location.hash = route; }
@@ -56,6 +57,8 @@ function costruisciBarra() {
     a.append(sv, h('span', {}, label));
     b.append(a);
   }
+  // sul computer la barra è laterale e porta anche le altre schermate (sul telefono stanno in fondo alle pagine)
+  for (const [id, label] of NAV_ALTRE) b.append(h('a', { href: '#' + id, 'data-v': id, class: 'sec' }, label));
 }
 function setNav(id) { $$('#barra a').forEach(a => { const on = a.dataset.v === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
 function refreshChrome() {
@@ -78,9 +81,9 @@ function render() {
   const main = $('#main'); main.innerHTML = '';
   const view = h('div', { class: 'view view-' + id });
   main.append(view);
-  setNav(['sfida', 'progressi', 'impostazioni', 'scegli'].includes(id) ? '' : id);
+  setNav(id === 'scegli' ? '' : id);
   VISTE[id](view, ...args.map(decodeURIComponent));
-  window.scrollTo(0, 0);
+  suInizio();
 }
 
 function boot() {

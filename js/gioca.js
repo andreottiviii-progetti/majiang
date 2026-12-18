@@ -203,7 +203,7 @@ function avviaGioco(view, cfg, ripresa) {
   }
   function prossimaMano() {
     G.t = A.tavolo(G.ps, G.seme); G.esito = null; G.sel = -1; G.azioni = []; G.cons = null; G.animato = -1;
-    salva(); disegna(); window.scrollTo(0, 0); ciclo();
+    salva(); disegna(); suInizio(); ciclo();
   }
 
   // ---- disegno
@@ -223,13 +223,16 @@ function avviaGioco(view, cfg, ripresa) {
     });
     const mel = h('div', { class: 'g-mel' }, ...p.combinazioni.map(m => MJ.comp.elCombinazione(m)),
       p.fiori.length ? h('span', { class: 'fiori-v' }, ...p.fiori.map(f => MJ.ui.tessera(cd(f)))) : null);
+    // sul computer e sul tablet: le tessere coperte dell'avversario, come sul tavolo vero (sul telefono nascoste)
+    let coperte = 0; if (g !== 0) for (let i = 0; i < 34; i++) coperte += p.mano[i];
+    const dorsi = g !== 0 ? h('div', { class: 'g-dorsi', 'aria-hidden': 'true' }, ...Array.from({ length: coperte }, () => MJ.ui.tessera('dorso'))) : null;
     return h('div', { class: 'g-pann' + (g === 0 ? ' io' : '') + (t.turno === g && t.fase !== 'fine' ? ' turno' : ''), 'data-g': g },
       h('div', { class: 'g-chi' },
         h('b', { class: 'vento' + (v === 0 ? ' mazz' : '') }, MJ.comp.VENTI[v].charAt(0)),
         h('span', { class: 'nome' }, nomi[g]),
         p.riichi && p.riichi.stabilito ? h('i', { class: 'asta', title: 'Riichi' }, 'R') : null,
         h('span', { class: 'pt' }, num(punti))),
-      mel, scarti);
+      dorsi, mel, scarti);
   }
 
   // consiglio di scarto del motore (calcolato una volta per turno)
@@ -259,11 +262,30 @@ function avviaGioco(view, cfg, ripresa) {
       btn('‹ Esci', () => { go('gioca'); }, 'alt piccolo'),
       h('span', { class: 'g-et' }, h('b', {}, A.etichetta(G.ps)), h('small', {}, `muro ${t.viveRimaste()}`)),
       dora,
-      btn('Aiuti', () => { G.mostraAiuti = !G.mostraAiuti; disegna(); }, 'alt piccolo' + (G.mostraAiuti ? ' on' : '')));
-    const pannelloAiuti = G.mostraAiuti ? h('div', { class: 'g-aiuti' }, ...[['consiglio', 'Consiglio'], ['attese', 'Attese'], ['pericolo', 'Pericolo']].map(([k, n]) =>
-      h('button', { type: 'button', class: 'btn alt piccolo' + (aiuti[k] ? ' on' : ''), 'aria-pressed': String(!!aiuti[k]), onclick: () => { aiuti[k] = !aiuti[k]; Store.save(); G.cons = null; disegna(); } }, n))) : null;
+      btn('Aiuti', () => { G.mostraAiuti = !G.mostraAiuti; disegna(); }, 'alt piccolo g-btn-aiuti' + (G.mostraAiuti ? ' on' : '')));
+    // gli aiuti: sul telefono si aprono col pulsante, sul computer stanno sempre nel pannello laterale
+    const pannelloAiuti = h('div', { class: 'g-aiuti' + (G.mostraAiuti ? '' : ' chiuso') }, h('p', { class: 'etichetta' }, 'Aiuti'), ...[['consiglio', 'Consiglio'], ['attese', 'Attese'], ['pericolo', 'Pericolo']].map(([k, n]) =>
+      h('button', { type: 'button', class: 'btn alt piccolo' + (aiuti[k] ? ' on' : ''), 'aria-pressed': String(!!aiuti[k]), onclick: () => { aiuti[k] = !aiuti[k]; Store.save(); G.cons = null; disegna(); } }, n)));
 
-    const tavolo = h('div', { class: 'g-tavolo' }, pannello(3), pannello(2), pannello(1), pannello(0));
+    // centro del tavolo (computer e tablet): mano in corso, muro, dora e i venti dei quattro posti
+    const HAN_VENTI = ['東', '南', '西', '北'];
+    const centro = h('div', { class: 'g-centro' },
+      ...[2, 3, 1, 0].map(g => h('span', { class: 'g-cv g-cv' + g + (t.turno === g && !fine ? ' on' : '') + (t.ventoPosto(g) === 0 ? ' mazz' : ''), title: `${nomi[g]}: ${MJ.comp.VENTI[t.ventoPosto(g)]}` }, HAN_VENTI[t.ventoPosto(g)])),
+      h('div', { class: 'g-cc' }, ...A.etichetta(G.ps).split(' · ').map((x, i) => h(i ? 'small' : 'b', {}, x)), h('span', {}, `muro ${t.viveRimaste()}`),
+        t.doraInd.length ? h('span', { class: 'g-dora' }, h('span', {}, 'Dora'), ...t.doraInd.map(d => MJ.ui.tessera(cd(d)))) : null));
+    const tavolo = h('div', { class: 'g-tavolo' }, pannello(3), pannello(2), pannello(1), pannello(0), centro);
+
+    // punteggi (computer: nel pannello laterale)
+    const pv = puntiVisti();
+    const classif = h('div', { class: 'g-classif' }, h('p', { class: 'etichetta' }, 'Punti'),
+      ...[0, 1, 2, 3].map(g => h('div', { class: 'g-cl' + (t.turno === g && !fine && !G.esito ? ' turno' : '') },
+        h('b', { class: 'vento' + (t.ventoPosto(g) === 0 ? ' mazz' : '') }, MJ.comp.VENTI[t.ventoPosto(g)].charAt(0)),
+        h('span', { class: 'nome' }, nomi[g]),
+        t.g[g].riichi && t.g[g].riichi.stabilito ? h('i', { class: 'asta', title: 'Riichi' }, 'R') : null,
+        h('span', { class: 'pt' }, num(pv[g])))));
+    const tasti = G.finito ? null : h('div', { class: 'g-tasti' }, h('p', { class: 'etichetta' }, 'Tastiera'),
+      ...(G.esito ? (G.finito ? [] : [[['Invio'], 'prossima mano']]) : [[['←', '→'], 'scegli la tessera'], [['1', '9'], 'scegli per numero'], [['Invio'], 'scarta'], [['P'], 'passa'], [['Esc'], 'annulla la scelta']]).map(([k, testo]) =>
+        [h('span', {}, ...k.map(x => h('kbd', {}, x))), h('span', {}, testo)]));
 
     // ---- la mia mano
     const manoEl = h('div', { class: 'mano g-mano', role: 'group', 'aria-label': 'La tua mano' });
@@ -296,6 +318,7 @@ function avviaGioco(view, cfg, ripresa) {
       const id = tuttiId[G.sel];
       umano(G.modoRiichi ? { tipo: 'riichi', t: id } : { tipo: 'scarta', t: id });
     }
+    G.tasti = { mioTurno, reazione, ids: tuttiId, attivi, scarta: scartaSel };
 
     // ---- messaggio e aiuti
     const msg = h('div', { class: 'g-msg', 'aria-live': 'polite' });
@@ -356,7 +379,8 @@ function avviaGioco(view, cfg, ripresa) {
 
     // ---- fine mano
     const fineEl = G.esito ? riquadroFine() : null;
-    area.replaceChildren(barra, ...(pannelloAiuti ? [pannelloAiuti] : []), h('div', { class: 'g-tavolo-w' }, tavolo), ...(fineEl ? [fineEl] : [msg, manoEl, az]));
+    area.classList.toggle('con-fine', !!fineEl);
+    area.replaceChildren(barra, pannelloAiuti, h('div', { class: 'g-tavolo-w' }, tavolo), ...(fineEl ? [fineEl] : [msg, manoEl, az]), classif, ...(tasti ? [tasti] : []));
     if (t.scarto) G.animato = t.nScarti;
     if (fineEl) fineEl.scrollIntoView({ block: 'start' });
   }
@@ -401,6 +425,35 @@ function avviaGioco(view, cfg, ripresa) {
     }
     return el;
   }
+
+  // ---- tastiera (computer): frecce o numeri per scegliere, Invio per scartare (o lo stesso numero due volte), P per passare, Esc per annullare
+  function tastiera(e) {
+    if (!vivo()) { document.removeEventListener('keydown', tastiera); return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    const el = e.target && e.target.closest ? e.target : null;
+    if (el && el.closest('input, textarea, select, [contenteditable]')) return;
+    const K = G.tasti;
+    // a fine mano Invio passa alla mano dopo
+    if (G.esito && !G.finito && e.key === 'Enter' && !(el && el.closest('button, a, summary'))) { e.preventDefault(); prossimaMano(); return; }
+    if (!K || G.occupato || G.esito) return;
+    if (K.mioTurno) {
+      const ok = K.ids.map((id, i) => (K.attivi.has(id) ? i : -1)).filter(i => i >= 0);
+      if (!ok.length) return;
+      let nuovo = null;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        const d = e.key === 'ArrowRight' ? 1 : -1, pos = ok.indexOf(G.sel);
+        nuovo = pos < 0 ? (d > 0 ? ok[0] : ok[ok.length - 1]) : ok[(pos + d + ok.length) % ok.length];
+      } else if (/^[0-9]$/.test(e.key)) {
+        const i = e.key === '0' ? 9 : +e.key - 1;
+        if (!ok.includes(i)) return;
+        if (G.sel === i) { e.preventDefault(); K.scarta(); return; }
+        nuovo = i;
+      } else if (e.key === 'Enter' && G.sel >= 0 && !(el && el.closest('button, a, summary'))) { e.preventDefault(); K.scarta(); return; }
+      else if (e.key === 'Escape' && G.sel >= 0) { e.preventDefault(); G.sel = -1; disegna(); return; }
+      if (nuovo !== null) { e.preventDefault(); G.sel = nuovo; disegna(); }
+    } else if (K.reazione && (e.key === 'p' || e.key === 'P')) { e.preventDefault(); umano({ tipo: 'passa' }); }
+  }
+  document.addEventListener('keydown', tastiera);
 
   disegna();
   ciclo();

@@ -44,11 +44,21 @@ function vistaLezioni(view, n) {
 }
 
 function vistaLezione(view, l, percorso, reg, R) {
+  view.classList.add('view-lezione');
   const key = LEZ.chiaveStato(l), u = Store.unita(key, reg), tot = l.passi.length;
   let pos = Math.min(u.pos || 0, tot - 1);
   let ok = u.pos ? (u.okRun || 0) : 0, provati = u.pos ? (u.provRun || 0) : 0;   // le prove di questo giro (si riprende da dove eri)
   let prima = !u.lezione;   // perle solo la prima volta
   const host = h('div', { class: 'lezione-host' });
+  // sul computer, a sinistra l'elenco delle lezioni (sul telefono è nascosto: si torna con "Tutte le lezioni")
+  const prossima = LEZ.prossima(reg);
+  view.append(h('nav', { class: 'lez-indice', 'aria-label': 'Le lezioni' },
+    h('p', { class: 'etichetta' }, `Lezioni · ${R.nome}`),
+    ...percorso.map(x => {
+      const ux = Store.unita(LEZ.chiaveStato(x), reg);
+      return h('a', { href: '#lezioni/' + x.n, class: 'li' + (ux.lezione ? ' fatta' : '') + (x.n === l.n ? ' aperta' : '') + (prossima && prossima.n === x.n ? ' ora' : ''), 'aria-current': x.n === l.n ? 'page' : null },
+        h('span', { class: 'li-n' }, String(x.n).padStart(2, '0')), h('span', { class: 'li-t' }, x.titolo), h('span', { class: 'li-st', 'aria-hidden': 'true' }, ux.lezione ? '✓' : ''));
+    })));
   view.append(intestazione(`Lezione ${l.n} di ${percorso.length} · ${R.nome}`, l.titolo, l.sommario), host);
   view.append(h('nav', { class: 'piede', 'aria-label': 'Torna' }, h('a', { href: '#lezioni' }, 'Tutte le lezioni')));
 
@@ -61,13 +71,13 @@ function vistaLezione(view, l, percorso, reg, R) {
     host.innerHTML = '';
     if (pos >= tot) return fine();
     const p = l.passi[pos], ultimo = pos === tot - 1;
-    const avanti = () => { pos++; salva(); disegna(); host.scrollIntoView({ block: 'start' }); window.scrollTo(0, 0); };
+    const avanti = () => { pos++; salva(); disegna(); host.scrollIntoView({ block: 'start' }); suInizio(); };
     if (p.tipo === 'testo') {
       host.append(blocco('PASSO', tag('Schermata', `${pos + 1} / ${tot}`), celle(),
         h('h2', {}, p.titolo || ''),
         ...MJ.comp.testo(p.testo),
         p.tessere ? h('div', { class: 'riga-tessere grande' }, ...MJ.ui.analizza(p.tessere).map(c => MJ.ui.tessera(c))) : null,
-        h('div', { class: 'azioni' }, pos > 0 ? btn('Indietro', () => { pos--; salva(); disegna(); window.scrollTo(0, 0); }, 'alt') : null, btn(ultimo ? 'Finisci la lezione' : 'Avanti', avanti, 'primary'))));
+        h('div', { class: 'azioni' }, pos > 0 ? btn('Indietro', () => { pos--; salva(); disegna(); suInizio(); }, 'alt') : null, btn(ultimo ? 'Finisci la lezione' : 'Avanti', avanti, 'primary'))));
     } else {
       const el = MJ.comp.prova(p, { reg, avanti: ultimo ? 'Finisci la lezione' : 'Avanti',
         onFine: info => { provati++; if (info.ok) ok++; u.okRun = ok; u.provRun = provati; avanti(); } });
@@ -92,7 +102,7 @@ function vistaLezione(view, l, percorso, reg, R) {
       h('div', { class: 'azioni' },
         succ ? btn(`Lezione ${succ.n}: ${succ.titolo}`, () => go('lezioni/' + succ.n), 'primary') : btn('Vai a giocare', () => go('gioca'), 'primary'),
         btn('Tutte le lezioni', () => go('lezioni'), 'alt'),
-        btn('Rifai questa', () => { pos = 0; ok = 0; provati = 0; salva(); disegna(); window.scrollTo(0, 0); }, 'alt'))));
+        btn('Rifai questa', () => { pos = 0; ok = 0; provati = 0; salva(); disegna(); suInizio(); }, 'alt'))));
   }
   disegna();
 }

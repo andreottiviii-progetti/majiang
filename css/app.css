@@ -186,6 +186,7 @@ body[data-divisa="cinese"] {
 [data-divisa="cinese"] .barra { background: #000; }
 [data-divisa="cinese"] .barra a { color: #fff; font-size: 11px; font-weight: 700; letter-spacing: .5px; padding: 9px 2px; border-right: 1px solid #333; text-transform: uppercase; }
 [data-divisa="cinese"] .barra a:last-child { border-right: 0; }
+[data-divisa="cinese"] .barra a[data-v="contapunti"] { border-right: 0; }
 [data-divisa="cinese"] .barra a.on { background: var(--acc); --icon-cut: var(--acc); }
 [data-divisa="cinese"] .grafico .barra-v { background: #000; }
 [data-divisa="cinese"] .tabella .riga { border-bottom-width: 2px; border-color: #000; }
@@ -373,3 +374,234 @@ body[data-divisa="hk"] {
 /* fuori dalla pagina: sprite delle icone e avviso senza JavaScript */
 .sprite{position:absolute}
 .senza-js{padding:24px}
+
+
+/* =========================================================
+   SCHERMI LARGHI
+   fino a 699 px: telefono, nessuna regola qui sotto lo tocca;
+   700-1023 px: tablet (colonna larga, barra in basso come sul telefono);
+   da 1024 px: computer (barra laterale fissa, pagine su più colonne, scorre solo l'area #main).
+   Le regole comuni hanno davanti body[data-divisa] per vincere su quelle delle divise; sotto, i ritocchi per divisa.
+   ========================================================= */
+.barra a.sec, .lez-indice { display: none; }
+
+/* ---------- tablet ---------- */
+@media (min-width: 700px) and (max-width: 1023.98px) {
+  .app { max-width: 860px; }
+  .oggi-resto { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  .oggi-resto > .piede, .oggi-resto > .blocco[data-n="TU"] { grid-column: 1 / -1; }
+  [data-divisa="cinese"] .oggi-resto > .blocco[data-n="ANCHE"] { border-right: 3px solid #000; }
+  .lez-lista { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  #toasts { max-width: 860px; margin: 0 auto; }
+}
+
+/* ---------- computer ---------- */
+@media (min-width: 1024px) {
+  html, body { height: 100%; overflow: hidden; }
+  body[data-divisa] .app { --lato: 276px; max-width: none; height: 100vh; height: 100dvh; min-height: 0; display: grid; grid-template-columns: var(--lato) minmax(0, 1fr); grid-template-rows: auto auto minmax(0, 1fr); }
+  body[data-divisa] .testata { grid-column: 1; grid-row: 1; }
+  body[data-divisa] .regole { grid-column: 1; grid-row: 2; grid-template-columns: minmax(0, 1fr); }
+  body[data-divisa] .barra { grid-column: 1; grid-row: 3; position: relative; bottom: auto; margin: 0; display: flex; flex-direction: column; align-items: stretch; padding: 10px 0 18px; overflow-y: auto; min-height: 0; }
+  body[data-divisa] #main { grid-column: 2; grid-row: 1 / -1; overflow-y: auto; overscroll-behavior: contain; min-height: 0; }
+  body[data-divisa] .barra a { display: flex; align-items: center; gap: 14px; text-align: left; padding: 13px 22px 12px; border-right: 0; }
+  .barra svg { margin: 0; width: 24px; height: 24px; flex: none; }
+  body[data-divisa] .barra a.sec { display: block; padding: 7px 22px 6px 60px; border: 0; }
+  body[data-divisa] .barra a:not(.sec) + a.sec { margin-top: auto; padding-top: 16px; }
+  .piede.altre { display: none; }
+  #toasts { left: var(--lato, 276px); bottom: 28px; }
+  .toast { font-size: 16px; padding: 12px 18px; }
+
+  /* regolamenti: un elenco verticale nella barra laterale */
+  body[data-divisa] .regola { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 12px; text-align: left; }
+  body[data-divisa] .regola b { margin: 0; min-width: 2.4em; }
+
+  /* la scelta iniziale: la testata diventa una fascia in alto, le tre carte stanno affiancate */
+  body.scegli[data-divisa] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  body.scegli[data-divisa] #main { grid-column: 1; grid-row: 2; }
+  body.scegli[data-divisa] .barra, body.scegli[data-divisa] .regole { display: none; }
+  body.scegli .testata { grid-template-columns: minmax(0, 1fr) 180px; }
+  body.scegli .t-sx { flex-direction: row; align-items: flex-end; padding: 22px 40px 18px; }
+  body.scegli .marchio { font-size: 92px; letter-spacing: -5px; }
+  body.scegli .marchio span { display: inline; }
+  body.scegli .t-data { margin: 0 0 6px auto; border-top: 0; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 14px; }
+  body.scegli .t-han { writing-mode: horizontal-tb; font-size: 72px; letter-spacing: 0; }
+  .view-scegli .pagina { padding: 34px 40px 26px; }
+  .view-scegli .pagina h1 { font-size: 64px; letter-spacing: -3px; }
+  .view-scegli .lede { font-size: 17px; max-width: 640px; }
+  .scelte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 3px solid #000; }
+  .carta { grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 56px; border-bottom: 3px solid #000; border-right: 3px solid #000; min-height: 340px; }
+  .carta:last-child { border-right: 0; }
+  .carta-n { grid-row: 1 / span 2; font-size: 15px; padding-top: 20px; }
+  .carta-corpo { padding: 20px 22px; gap: 10px; }
+  .carta-nome { font-size: 48px; letter-spacing: -2px; }
+  .carta-han { font-size: 42px; }
+  .carta-desc { font-size: 17px; line-height: 1.4; }
+  .carta-colori i { width: 44px; height: 20px; }
+  .carta-vai { grid-column: 2; border-left: 0; border-top: 3px solid #000; justify-content: flex-end; padding: 0 22px; font-size: 26px; }
+  .sezione-password { padding: 22px 40px; max-width: 760px; }
+
+  /* pagine: intestazione larga e blocchi su colonne */
+  .view { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
+  .view > * { min-width: 0; }
+  body[data-divisa] .pagina { padding: 34px 40px 22px; }
+  .view-sfida, .view-progressi, .view-impostazioni { grid-template-columns: repeat(2, minmax(0, 1fr)); max-width: 1280px; width: 100%; }
+  .view-sfida > .pagina, .view-progressi > .pagina, .view-impostazioni > .pagina, .view > .piede { grid-column: 1 / -1; }
+  body[data-divisa] .blocco p, body[data-divisa] .pagina p, body[data-divisa] .elenco { font-size: 15px; }
+  body[data-divisa="hk"] .blocco p, body[data-divisa="hk"] .pagina p, body[data-divisa="hk"] .elenco { font-size: 17px; }
+  .lede { max-width: 760px; }
+
+  /* Oggi: l'esercizio grande al centro, a destra i giri, la lezione e i progressi */
+  .view-oggi { grid-template-columns: minmax(0, 1fr) 340px; align-items: stretch; }
+  .view-oggi > .blocco { grid-column: 1 / -1; }
+  .oggi-host { grid-column: 1; min-width: 0; }
+  .oggi-resto { grid-column: 2; display: flex; flex-direction: column; min-width: 0; }
+  .oggi-host .blocco-c { max-width: 1180px; }
+
+  /* Lezioni: intestazione e percorso affiancati, le lezioni in schede */
+  .view-lezioni:not(.view-lezione) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: stretch; }
+  .view-lezioni:not(.view-lezione) > .blocco[data-n="LEZIONI"] { grid-column: 1 / -1; }
+  .lez-lista { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 0 32px; }
+  .lez { min-height: 122px; align-content: start; }
+  /* una lezione aperta: a sinistra l'elenco, a destra la lezione */
+  .view-lezione { grid-template-columns: 300px minmax(0, 1fr); }
+  .view-lezione > * { grid-column: 2; }
+  body[data-divisa] .view-lezione > .lez-indice { display: flex; flex-direction: column; grid-column: 1; grid-row: 1 / span 3; position: sticky; top: 0; align-self: start; padding: 26px 0 24px; }
+  .lez-indice .etichetta { margin: 0 22px 10px !important; }
+  .lez-indice .li { display: grid; grid-template-columns: 30px minmax(0, 1fr) 16px; gap: 8px; align-items: baseline; padding: 9px 20px 9px 22px; text-decoration: none; font-size: 15px; line-height: 1.2; }
+  .li-n { font-family: var(--titoli); font-weight: 900; color: var(--acc2); }
+  .li-st { color: var(--acc2); font-weight: 900; }
+  .lez-indice .li.aperta { background: var(--acc); color: var(--acc-fg); }
+  .lez-indice .li.aperta .li-n, .lez-indice .li.aperta .li-st { color: inherit; }
+  .lezione-host .blocco-c { max-width: 1080px; }
+  .view-lezione > .piede { display: none; }
+
+  /* Gioca, prima della partita: impostazioni a sinistra, regole e partita in corso a destra */
+  .gioca-setup { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); align-items: start; }
+  .gioca-setup > .blocco { grid-column: 2; }
+  .gioca-setup > .blocco[data-n="NUOVA"] { grid-column: 1; grid-row: 1 / span 3; }
+
+  /* Contapunti: il modulo a sinistra, il risultato a destra (resta fermo mentre il modulo scorre) */
+  .conta-host { display: grid; grid-template-columns: minmax(0, 1fr) minmax(360px, .8fr); align-items: start; }
+  .conta-host > .blocco { grid-column: 1; }
+  .conta-host.tab-mano > .blocco[data-n="PUNTI"] { grid-column: 2; grid-row: 1 / span 4; position: sticky; top: 0; }
+  .conta-host.tab-partita > .blocco:not([data-n="MANO"]) { grid-column: 2; }
+  .conta-host.tab-partita > .blocco[data-n="MANO"] { grid-column: 1; grid-row: 1 / span 6; }
+  .conta-host > .blocco:only-child { grid-column: 1 / -1; max-width: 820px; }
+
+  /* tastiera: il fuoco si vede bene */
+  :focus-visible { outline-width: 3px; outline-offset: 3px; }
+  .tess:focus-visible { outline-offset: 2px; }
+
+  /* ---- Lacca ---- */
+  [data-divisa="cinese"] .app { --lato: 284px; }
+  [data-divisa="cinese"] .testata { grid-template-columns: minmax(0, 1fr) 72px; border-right: 3px solid #000; }
+  [data-divisa="cinese"] .t-sx { padding: 18px 16px 12px; }
+  [data-divisa="cinese"] .marchio { font-size: 52px; }
+  [data-divisa="cinese"] .t-han { font-size: 46px; }
+  body[data-divisa="cinese"] .regole { grid-template-columns: 40px minmax(0, 1fr); border-right: 3px solid #000; }
+  [data-divisa="cinese"] .regole::before { grid-row: 1 / span 3; }
+  [data-divisa="cinese"] .regola { grid-column: 2; border-right: 0; border-bottom: 2px solid #000; padding: 12px 14px 11px; font-size: 17px; }
+  [data-divisa="cinese"] .regola:last-child { border-bottom: 0; }
+  [data-divisa="cinese"] .regola b { font-size: 24px; }
+  [data-divisa="cinese"] .barra { border-right: 3px solid #000; }
+  [data-divisa="cinese"] .barra a { font-size: 14px; letter-spacing: 1px; border-bottom: 1px solid #333; }
+  [data-divisa="cinese"] .barra a.sec { font-size: 12px; color: #c8c8c8; }
+  [data-divisa="cinese"] .barra a.sec.on { background: none; color: #fff; text-decoration: underline; text-decoration-color: var(--acc); text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  [data-divisa="cinese"] .pagina h1 { font-size: 56px; letter-spacing: -2.5px; }
+  [data-divisa="cinese"] .blocco { grid-template-columns: 44px minmax(0, 1fr); }
+  [data-divisa="cinese"] .blocco-c { padding: 18px 26px 22px; }
+  [data-divisa="cinese"] h2 { font-size: 32px; }
+  /* le colonne sono separate da righe nere spesse, come la griglia del telefono */
+  [data-divisa="cinese"] .view-oggi { background: linear-gradient(#000, #000) no-repeat right 340px top / 3px 100%; }
+  [data-divisa="cinese"] .view-lezione { background: linear-gradient(#000, #000) no-repeat 300px 0 / 3px 100%; }
+  [data-divisa="cinese"] .view-lezione > .pagina, [data-divisa="cinese"] .view-lezione .lezione-host, [data-divisa="cinese"] .view-lezione > .piede { margin-left: 3px; }
+  [data-divisa="cinese"] .lez-indice .li { border-bottom: 2px solid #000; }
+  [data-divisa="cinese"] .lez-indice .li:first-of-type { border-top: 2px solid #000; }
+  [data-divisa="cinese"] .view-lezioni:not(.view-lezione) > .blocco[data-n="PERCORSO"] { border-left: 3px solid #000; border-bottom: 3px solid #000; }
+  [data-divisa="cinese"] .view-lezioni:not(.view-lezione) > .pagina { display: flex; flex-direction: column; justify-content: flex-end; }
+  [data-divisa="cinese"] .lez-lista { column-gap: 0; }
+  [data-divisa="cinese"] .lez { padding: 14px 18px 14px 14px; border-right: 2px solid #000; }
+  [data-divisa="cinese"] .lez.ora { padding-left: 18px; }
+  [data-divisa="cinese"] .gioca-setup { align-items: stretch; }
+  [data-divisa="cinese"] .gioca-setup > .blocco[data-n="NUOVA"] { border-right: 3px solid #000; }
+  [data-divisa="cinese"] .conta-host.tab-mano > .blocco[data-n="PUNTI"], [data-divisa="cinese"] .conta-host.tab-partita > .blocco:not([data-n="MANO"]) { border-left: 3px solid #000; }
+  [data-divisa="cinese"] .view-sfida, [data-divisa="cinese"] .view-progressi, [data-divisa="cinese"] .view-impostazioni { align-items: stretch; border-right: 3px solid #000; }
+  [data-divisa="cinese"] .view-sfida > .blocco:nth-of-type(odd), [data-divisa="cinese"] .view-progressi > .blocco:nth-of-type(odd), [data-divisa="cinese"] .view-impostazioni > .blocco:nth-of-type(odd) { border-right: 3px solid #000; }
+  [data-divisa="cinese"] .view-scegli .pagina { border-bottom: 0; }
+
+  /* ---- Sala da gioco ---- */
+  [data-divisa="riichi"] .testata { border-right: 3px solid var(--brass); padding: 24px 20px 14px; }
+  [data-divisa="riichi"] .marchio { font-size: 44px; }
+  [data-divisa="riichi"] .t-han { font-size: 21px; padding: 5px 6px 4px; }
+  [data-divisa="riichi"] .regole { background: var(--legno); padding: 16px 18px 18px; gap: 10px; border-right: 3px solid var(--brass); border-bottom: 3px solid var(--brass); }
+  [data-divisa="riichi"] .regola { justify-content: space-between; align-items: center; padding: 8px 14px 6px; font-size: 22px; }
+  [data-divisa="riichi"] .regola b { order: 2; font-size: 14px; min-width: 0; }
+  [data-divisa="riichi"] .barra { border-top: 0; border-right: 3px solid var(--brass); padding: 12px 0 18px; }
+  [data-divisa="riichi"] .barra a { font-size: 20px; padding: 13px 22px 11px; }
+  [data-divisa="riichi"] .barra a.on { background: rgba(0, 0, 0, .4); box-shadow: inset 6px 0 0 var(--yellow); }
+  [data-divisa="riichi"] .barra a.sec { font-family: var(--corpo); font-size: 12px; letter-spacing: 1.5px; }
+  [data-divisa="riichi"] .barra a.sec.on { color: var(--yellow); background: none; box-shadow: none; }
+  [data-divisa="riichi"] .pagina { padding: 34px 40px 8px; }
+  [data-divisa="riichi"] .pagina h1 { font-size: 60px; }
+  [data-divisa="riichi"] .blocco { padding: 26px 40px 10px; }
+  [data-divisa="riichi"] .oggi-resto .blocco { padding: 26px 28px 6px 4px; }
+  [data-divisa="riichi"] .oggi-resto { padding-bottom: 20px; }
+  [data-divisa="riichi"] .view-lezione .blocco { padding-left: 40px; }
+  [data-divisa="riichi"] .lez-indice { background: rgba(0, 0, 0, .22); min-height: 100%; }
+  [data-divisa="riichi"] .lez-indice .li-t { font-family: var(--titoli); font-size: 17px; letter-spacing: .5px; text-transform: uppercase; }
+  [data-divisa="riichi"] .lez-indice .li.aperta { background: var(--red); color: var(--yellow); box-shadow: inset 6px 0 0 var(--yellow); }
+  [data-divisa="riichi"] .lez-indice .li-n { font-weight: 400; color: var(--yellow); }
+  [data-divisa="riichi"] h2 { font-size: 40px; }
+
+  /* ---- Neon Kowloon ---- */
+  [data-divisa="hk"] .testata { grid-template-columns: minmax(0, 1fr) 52px; padding: 24px 18px 0 20px; background: #000; border-right: 2px solid var(--pink); }
+  [data-divisa="hk"] .marchio { font-size: 44px; letter-spacing: 1px; }
+  [data-divisa="hk"] .t-han { font-size: 21px; }
+  [data-divisa="hk"] .regole { padding: 26px 18px 22px 20px; gap: 10px; background: #000; border-right: 2px solid var(--pink); }
+  [data-divisa="hk"] .regola { justify-content: space-between; align-items: center; padding: 8px 14px 6px; font-size: 21px; }
+  [data-divisa="hk"] .regola b { order: 2; font-size: 14px; min-width: 0; }
+  [data-divisa="hk"] .barra { border-top: 2px solid #2c2650; border-right: 2px solid var(--pink); }
+  [data-divisa="hk"] .barra a { font-size: 18px; padding: 13px 22px 12px; }
+  [data-divisa="hk"] .barra a.on { box-shadow: inset 4px 0 0 var(--cyan); }
+  [data-divisa="hk"] .barra a.sec { font-size: 15px; letter-spacing: 2px; }
+  [data-divisa="hk"] .barra a.sec.on { background: none; box-shadow: none; color: var(--yellow); }
+  [data-divisa="hk"] .pagina { padding: 34px 40px 4px; }
+  [data-divisa="hk"] .pagina h1 { font-size: 60px; }
+  [data-divisa="hk"] .blocco { margin: 34px 40px 0; padding: 24px 22px 20px; }
+  [data-divisa="hk"] .oggi-resto .blocco { margin-left: 4px; margin-right: 32px; padding: 20px 16px 16px; }
+  [data-divisa="hk"] .view { padding-bottom: 34px; }
+  [data-divisa="hk"] .lez-indice .li-t { font-size: 18px; text-transform: uppercase; letter-spacing: .5px; }
+  [data-divisa="hk"] .lez-indice .li.aperta { background: var(--cyan); color: var(--night); }
+  [data-divisa="hk"] .lez-indice { border-right: 2px solid #2c2650; min-height: 100%; }
+  [data-divisa="hk"] h2 { font-size: 40px; }
+}
+@media (min-width: 1360px) {
+  .view-oggi { grid-template-columns: minmax(0, 1fr) 380px; }
+  [data-divisa="cinese"] .view-oggi { background-position: right 380px top; }
+}
+
+/* passaggio del mouse (solo dove c'è un mouse: sul telefono non cambia niente) */
+@media (min-width: 700px) and (hover: hover) and (pointer: fine) {
+  .btn:not(:disabled), .regola, .barra a, .li, .carta { transition: background-color .1s, color .1s, transform .08s, box-shadow .08s; }
+  button.tess:not(:disabled):hover { transform: translateY(-5px); }
+  .lez:hover .lez-t, .li:hover .li-t, button.mini:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
+  .barra a:not(.on):hover span, .barra a.sec:not(.on):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+  [data-divisa="cinese"] .btn:not(:disabled):not(.on):not(.primary):hover { background: #000; color: #fff; }
+  [data-divisa="cinese"] .btn.primary:not(:disabled):hover { background: #000; color: #fff; border-color: #000; }
+  [data-divisa="cinese"] .regola:not(.on):hover { background: #000; color: #fff; }
+  [data-divisa="cinese"] .barra a:not(.on):hover { background: #262626; }
+  [data-divisa="cinese"] .lez:hover, [data-divisa="cinese"] .li:not(.aperta):hover, [data-divisa="cinese"] button.mini:hover { background: #f1f1f1; }
+  .carta:hover { background: #000; color: #fff; }
+  .carta:hover .carta-han, .carta:hover .carta-n { color: #fff; }
+  .carta:hover .carta-colori { border-color: #fff; }
+  [data-divisa="riichi"] .btn:not(:disabled):not(.alt):hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
+  [data-divisa="riichi"] .btn.alt:not(:disabled):not(.on):hover, [data-divisa="riichi"] .btn.opz:not(:disabled):hover { background: rgba(255, 255, 255, .14); }
+  [data-divisa="riichi"] .regola:not(.on):hover { background: rgba(255, 255, 255, .14); }
+  [data-divisa="riichi"] .barra a:not(.on):hover { color: #fff; background: rgba(0, 0, 0, .22); }
+  [data-divisa="riichi"] .lez:hover, [data-divisa="riichi"] .li:not(.aperta):hover { background: rgba(0, 0, 0, .2); }
+  [data-divisa="hk"] .btn.primary:not(:disabled):hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--violet); }
+  [data-divisa="hk"] .btn.alt:not(:disabled):not(.on):hover, [data-divisa="hk"] .btn.opz:not(:disabled):hover { background: #0b1b24; }
+  [data-divisa="hk"] .regola:not(.on):hover { background: #151030; }
+  [data-divisa="hk"] .barra a:not(.on):hover { color: #fff; background: #0e0c1c; }
+  [data-divisa="hk"] .lez:hover, [data-divisa="hk"] .li:not(.aperta):hover, [data-divisa="hk"] button.mini:hover { background: #1a1533; }
+}
