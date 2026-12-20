@@ -2,7 +2,7 @@
 // Ogni schermata è una funzione vista(view, ...argomenti) che riempie l'elemento <div class="view">.
 // Gli stessi elementi (blocco, tag, mano, btn...) vestono tre divise diverse: lo stile sta in css/app.css.
 
-const LEZIONI_PREVISTE = 12;
+const LEZIONI_PREVISTE = 12;   // solo se lezioni-ui.js manca: il numero vero viene da LEZ.percorso
 
 // Un blocco della pagina: etichetta (in Lacca diventa la colonna verticale numerata) e contenuto
 function blocco(etichetta, ...kids) {
@@ -17,7 +17,7 @@ function esempio(codici) { return h('div', { class: 'riga-tessere' }, ...codici.
 const regolaAttuale = () => REGOLE[Store.data.regola] || REGOLE.riichi;
 function piede() {
   return h('nav', { class: 'piede altre', 'aria-label': 'Altre schermate' },
-    ...[['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']].map(([id, t]) => h('a', { href: '#' + id, 'data-v': id }, t)));
+    ...[['catalogo', 'Esercizi'], ['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']].map(([id, t]) => h('a', { href: '#' + id, 'data-v': id }, t)));
 }
 
 // ---------- Scelta del regolamento (prima schermata, divisa Lacca) ----------
@@ -116,7 +116,8 @@ function vistaProgressi(view) {
       h('div', { class: 'tabella' },
         h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Esercizi'), h('span', {}, `${D.esercizi.giusti} giusti su ${D.esercizi.fatti}`)),
         h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Tessere note'), h('span', {}, `${Store.tessereNote(id)} su ${R.tessere}`)),
-        h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Lezioni'), h('span', {}, `${Object.values(D.unita).filter(u => u.lezione).length} su ${LEZIONI_PREVISTE}`)),
+        typeof CAT !== 'undefined' && CAT.indice(id).items.length ? h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Catalogo'), h('span', {}, `${CAT.indice(id).items.filter(it => CAT.risolto(id, it.id)).length} risolti su ${MJ.calcolo.num(CAT.indice(id).items.length)}`)) : null,
+        h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Lezioni'), h('span', {}, `${typeof LEZ !== 'undefined' ? LEZ.fatte(id) : Object.values(D.unita).filter(u => u.lezione).length} su ${typeof LEZ !== 'undefined' ? LEZ.percorso(id).length : LEZIONI_PREVISTE}`)),
         h('div', { class: 'riga' }, h('span', { class: 'dim' }, 'Partite col computer'), h('span', {}, `${D.partite.vinte} vinte su ${D.partite.giocate}`)))));
   }
   view.append(piede());

@@ -139,6 +139,7 @@ function mergeData(a, b) {
     o.note = maxMap(x.note, y.note);
     o.partite = { giocate: Math.max(x.partite.giocate || 0, y.partite.giocate || 0), vinte: Math.max(x.partite.vinte || 0, y.partite.vinte || 0) };
     for (const k of new Set([...Object.keys(x.unita || {}), ...Object.keys(y.unita || {})])) { const p = (x.unita || {})[k] || {}, q = (y.unita || {})[k] || {}; o.unita[k] = { lezione: !!(p.lezione || q.lezione), ok: Math.max(p.ok || 0, q.ok || 0), provati: Math.max(p.provati || 0, q.provati || 0) }; }
+    o.cat = mergeCat(x.cat, y.cat);
     const del = new Set([...(x.liveEliminate || []), ...(y.liveEliminate || [])]);
     const lm = new Map(); for (const g of [...(y.live || []), ...(x.live || [])]) if (!del.has(g.id)) lm.set(g.id, g);
     o.live = [...lm.values()].sort((p, q) => (q.date || '').localeCompare(p.date || '')); o.liveEliminate = [...del];
@@ -150,6 +151,25 @@ function mergeData(a, b) {
   out.regola = newer.regola || older.regola || null;
   out.rival = a.rival || null;
   out.updated = Math.max(a.updated || 0, b.updated || 0);
+  return out;
+}
+// Catalogo degli esercizi: per ogni esercizio vale la copia toccata per ultima (quinto valore = istante)
+function mergeCat(a, b) {
+  a = a || {}; b = b || {};
+  const out = { e: {}, x: {}, tutti: !!(a.tutti || b.tutti) };
+  const ids = new Set([...Object.keys(a.e || {}), ...Object.keys(b.e || {})]);
+  for (const id of ids) {
+    const p = (a.e || {})[id], q = (b.e || {})[id];
+    if (!p || !q) { out.e[id] = p || q; continue; }
+    const nuovo = (q[5] || 0) > (p[5] || 0) ? q : p, vecchio = nuovo === p ? q : p;
+    out.e[id] = nuovo.slice(); out.e[id][0] = Math.max(p[0] || 0, q[0] || 0); out.e[id][1] = Math.max(p[1] || 0, q[1] || 0);
+    if (!out.e[id][1] && vecchio[1]) out.e[id][1] = vecchio[1];
+  }
+  // gli esercizi generati sbagliati restano solo finché hanno un ripasso in corso
+  for (const id of new Set([...Object.keys(a.x || {}), ...Object.keys(b.x || {})])) {
+    const en = out.e[id];
+    if (en && en[4]) out.x[id] = (a.x || {})[id] || (b.x || {})[id];
+  }
   return out;
 }
 // L'altro giocatore, nella stessa forma del codice da scambiare a mano

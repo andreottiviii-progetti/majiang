@@ -51,6 +51,7 @@ MJ.calcolo = (function () {
       o.dettaglioTitolo = `Conto dei fu: ${r.fu}`;
     }
     const p = r.pagamenti;
+    o.paga = p.tipo === 'ron' ? p.ron : (mazziere ? p.tsumoAltri : null);
     if (p.tipo === 'ron') o.pagam.push(`Paga chi ha scartato: ${num(p.ron)} punti.`);
     else if (mazziere) o.pagam.push(`Pagano tutti e tre: ${num(p.tsumoAltri)} a testa.`);
     else o.pagam.push(`Paga il mazziere ${num(p.tsumoMazziere)}, gli altri due ${num(p.tsumoAltri)} a testa.`);
@@ -72,6 +73,7 @@ MJ.calcolo = (function () {
     const pg = P.pagamenti({ tipo: modo, vincitori: [{ g: 0, faan: c.faan }], da: modo === 'tsumo' ? null : 1, responsabile: null }, opz);
     o.pagam = righePagamento(pg.delta, modo === 'tsumo' ? 'tsumo' : 'ron');
     o.pagam.unshift(`Valore in tabella: ${c.V} punti.`);
+    o.paga = -pg.delta[1];
     o.incasso = pg.delta[0];
     return o;
   }
@@ -88,6 +90,7 @@ MJ.calcolo = (function () {
     if (!r.puoVincere) { o.motivo = `Servono almeno 8 punti senza contare i fiori: qui ce ne sono ${r.puntiBase}. Non si può vincere.`; return o; }
     const sal = P.pagamenti({ modo: modo === 'tsumo' ? 'tsumo' : 'ron', vincitore: 0, da: 1, punti: r.totale });
     o.pagam = righePagamento(sal, modo === 'tsumo' ? 'tsumo' : 'ron');
+    o.paga = -sal[1];
     o.incasso = sal[0];
     return o;
   }
@@ -140,6 +143,15 @@ MJ.calcolo = (function () {
     if (lista.includes('hotei') || lista.includes('ultima tessera del muro') || lista.includes('ultimo scarto')) cond.ultimaTessera = true;
     if (lista.includes('kong rubato')) cond.rubaKong = true;
     if (lista.includes('rimpiazzo del kong')) cond.rimpiazzoKong = true;
+    // condizioni rare, usate dalle lezioni delle combinazioni (riichi, Hong Kong, cinese ufficiale)
+    if (lista.includes('doppio riichi')) { cond.riichi = true; cond.doppioRiichi = true; }
+    if (lista.includes('tenhou')) cond.tenhou = true;
+    if (lista.includes('chiihou')) cond.chiihou = true;
+    if (lista.includes('rimpiazzo del fiore')) cond.rimpiazzoFiore = true;
+    if (lista.includes('kong dopo kong')) { cond.rimpiazzoKong = true; cond.kongConsecutivo = true; }
+    if (lista.includes('mano del cielo')) cond.cielo = true;
+    if (lista.includes('mano della terra')) cond.terra = true;
+    if (lista.includes('ultima copia')) cond.ultimaCopia = true;
     return { reg, mano: p.mano, vincente: p.vincente, modo: p.modo === 'pesca' ? 'tsumo' : 'ron', posto: p.posto, giro: p.giro,
       fiori: p.fiori, dora: p.dora, ura: p.ura, cond };
   }
@@ -148,7 +160,9 @@ MJ.calcolo = (function () {
     const o = valuta(specDaPasso(reg, p));
     let v;
     if (p.chiede === 'incasso') v = o.incasso;
+    else if (p.chiede === 'fu') v = o.raw && o.raw.fu !== undefined ? o.raw.fu : 0;
     else if (p.chiede === 'han' || p.chiede === 'faan') v = o.valore;
+    else if (p.chiede === 'paga') v = o.paga;   // quanto paga chi ha scartato (su scarto) o ciascun altro (pesca, uguale per tutti)
     else v = reg === 'riichi' ? o.incasso : o.valore;
     return { calcolo: o, valore: v };
   }

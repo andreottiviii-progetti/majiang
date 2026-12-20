@@ -1,5 +1,5 @@
 // ===== Componenti comuni: mani disegnate, tastiera di tessere, le sette prove =====
-// Le sette prove (riconosci, tocca, scarta, attese, completa, punti, scelta) servono alle lezioni, a Oggi e ai riquadri
+// Le otto prove (riconosci, tocca, scarta, attese, completa, punti, combinazioni, scelta) servono alle lezioni, a Oggi e ai riquadri
 // "Riconosci le tessere" e "Quale ti manca?". La risposta si controlla col motore (MJ.mano) e, per i punti, con i moduli (MJ.calcolo).
 window.MJ = window.MJ || {};
 MJ.comp = (function () {
@@ -81,7 +81,7 @@ MJ.comp = (function () {
     return { el, aggiorna };
   }
 
-  // ---------- le sette prove ----------
+  // ---------- le otto prove ----------
   function chips(lista) { return h('p', { class: 'chips' }, ...lista.filter(Boolean).map(x => h('span', {}, x))); }
 
   // opt: {reg, onFine(esito), avanti:'Avanti', ultimo:false}
@@ -96,6 +96,8 @@ MJ.comp = (function () {
     const disabilita = [];   // elementi da spegnere a risposta data
 
     wrap.append(h('h2', { class: 'domanda' }, passo.domanda || ''));
+    // scarti di uno o più avversari (esercizi di difesa del catalogo)
+    if (passo.scartiAvv) passo.scartiAvv.forEach(a => wrap.append(h('div', { class: 'scarti-v' }, h('span', {}, a.chi), ...UI.analizza(a.scarti).map(c => UI.tessera(c)))));
 
     // chiude la prova: punti 2 = ottimo, 1 = va bene, 0 = sbagliato
     function chiudi(punti, titolo, extra, spiegazione) {
@@ -109,6 +111,8 @@ MJ.comp = (function () {
       if (extra) esito.append(...[].concat(extra));
       const sp = spiegazione !== undefined ? spiegazione : passo.spiegazione;
       if (sp) esito.append(...testo(sp));
+      const pv = vociProntuario(passo.voci || (passo.tipo === 'combinazioni' ? passo.risposta : []));
+      if (pv) esito.append(pv);
       const info = { tipo: passo.tipo, punti, ok: punti > 0, id: passo.id };
       esito.append(h('div', { class: 'azioni' }, btn(opt.avanti || 'Avanti', () => opt.onFine && opt.onFine(info), 'primary')));
       const b = esito.querySelector('.btn'); if (b && opt.focus !== false) b.focus({ preventScroll: true });
@@ -155,6 +159,8 @@ MJ.comp = (function () {
         chiudi(ok ? 2 : 0, ok ? 'Giusto' : (passo.tutte && scelte.size && [...scelte].every(i => giuste.has(codici[i])) ? 'Ne mancava qualcuna' : 'Non è giusto'));
       }
       const conferma = btn('Conferma', () => fine(sel), 'primary', { disabled: true });
+      if (passo.mano) wrap.append(vediMano(passo.mano));
+      if (passo.scarti) wrap.append(scartiV(passo.scarti, passo.chiScarta));
       wrap.append(griglia);
       if (passo.tutte) { wrap.append(h('div', { class: 'azioni' }, conferma)); disabilita.push(conferma); }
     } else if (T_ === 'scarta') {
@@ -225,13 +231,7 @@ MJ.comp = (function () {
       disabilita.push(si, no);
       wrap.append(h('div', { class: 'opzioni' }, si, no));
     } else if (T_ === 'punti') {
-      const posto = MJ.calcolo.ventoDi(passo.posto), giro = MJ.calcolo.ventoDi(passo.giro);
-      wrap.append(vediMano(passo.mano, { vincente: passo.vincente, fiori: passo.fiori }));
-      const cond = [];
-      cond.push(`Sei ${VENTI[posto]}`, `Giro di ${VENTI[giro]}`, passo.modo === 'pesca' ? 'Vinci pescando' : 'Vinci sullo scarto');
-      (passo.condizioni || []).forEach(c => cond.push(c.charAt(0).toUpperCase() + c.slice(1)));
-      wrap.append(chips(cond));
-      if (passo.dora && passo.dora.length) wrap.append(h('div', { class: 'dora-v' }, h('span', {}, 'Indicatore del dora'), ...passo.dora.map(d => UI.tessera(d))));
+      situazione(wrap, passo);
       const giusta = passo.risposta;
       const lista = h('div', { class: 'opzioni numeri' });
       passo.opzioni.forEach(v => {
@@ -245,10 +245,32 @@ MJ.comp = (function () {
         disabilita.push(b); lista.append(b);
       });
       wrap.append(lista);
+    } else if (T_ === 'combinazioni') {
+      // quali combinazioni ha questa mano? si toccano tutte quelle giuste, il programma dei punti fa da giudice
+      situazione(wrap, passo);
+      const giuste = new Set(passo.risposta), sel = new Set();
+      const lista = h('div', { class: 'opzioni testi multi', role: 'group' });
+      const bt = passo.opzioni.map(([id, nome]) => {
+        const b = btn(nome, () => {
+          if (risolta) return;
+          if (sel.has(id)) sel.delete(id); else sel.add(id);
+          b.classList.toggle('sel', sel.has(id)); b.setAttribute('aria-pressed', String(sel.has(id)));
+        }, 'alt opz', { 'aria-pressed': 'false', 'data-id': id });
+        disabilita.push(b); lista.append(b); return b;
+      });
+      const conf = btn('Conferma', () => {
+        const ok = sel.size === giuste.size && [...sel].every(x => giuste.has(x));
+        bt.forEach(b => { const id = b.dataset.id; if (giuste.has(id)) b.classList.add('giusta'); else if (sel.has(id)) b.classList.add('sbagliata'); });
+        const calc = MJ.calcolo.valuta(MJ.calcolo.specDaPasso(reg, passo));
+        const quasi = !ok && [...sel].every(x => giuste.has(x)) && sel.size > 0;
+        chiudi(ok ? 2 : 0, ok ? 'Giusto, le hai trovate tutte' : quasi ? 'Ne manca qualcuna' : 'Non è giusto', contoPunti(calc), passo.spiegazione);
+      }, 'primary');
+      disabilita.push(conf);
+      wrap.append(h('p', { class: 'etichetta' }, 'Tocca tutte quelle che ci sono, poi Conferma'), lista, h('div', { class: 'azioni' }, conf));
     } else if (T_ === 'scelta') {
       if (passo.mano) wrap.append(vediMano(passo.mano));
       if (passo.tessere) wrap.append(h('div', { class: 'riga-tessere' }, ...UI.analizza(passo.tessere).map(c => UI.tessera(c))));
-      if (passo.scarti) wrap.append(h('div', { class: 'scarti-v' }, h('span', {}, 'Scarti'), ...UI.analizza(passo.scarti).map(c => UI.tessera(c))));
+      if (passo.scarti) wrap.append(scartiV(passo.scarti, passo.chiScarta));
       const lista = h('div', { class: 'opzioni testi' });
       passo.opzioni.forEach((o, i) => {
         const b = btn(o, () => {
@@ -268,16 +290,46 @@ MJ.comp = (function () {
     return wrap;
   }
 
-  // il conto dei punti calcolato dal programma, come elenco voce per voce
+  // le voci del prontuario collegate a una prova o a una lezione: ognuna apre la sua scheda in una finestra
+  // (la lezione resta dov'è); senza prontuario o senza voci note, niente
+  function vociProntuario(ids, etichetta) {
+    if (!MJ.prontuario || !ids || !ids.length) return null;
+    const voci = [...new Set(ids)].map(id => MJ.prontuario.voce(id)).filter(Boolean);
+    if (!voci.length) return null;
+    const el = h('p', { class: 'pr-voci' }, h('span', { class: 'pr-voci-e' }, etichetta || 'Nel prontuario'));
+    voci.forEach(v => el.append(MJ.prontuarioUI
+      ? h('button', { type: 'button', class: 'pr-link', onclick: () => MJ.prontuarioUI.apri(v.id) }, v.nome)
+      : h('a', { class: 'pr-link', href: '#prontuario/' + encodeURIComponent(v.id) }, v.nome)));
+    return el;
+  }
+  // gli scarti di un avversario (difesa) o i propri; chi: etichetta ("Scarti di chi ha dichiarato riichi")
+  function scartiV(scarti, chi) {
+    return h('div', { class: 'scarti-v' }, h('span', {}, chi || 'Scarti'), ...UI.analizza(scarti).map(c => UI.tessera(c)));
+  }
+  // la mano vincente con il posto, il giro, il modo di vincere, le condizioni e il dora (prove punti e combinazioni)
+  function situazione(wrap, passo) {
+    const posto = MJ.calcolo.ventoDi(passo.posto), giro = MJ.calcolo.ventoDi(passo.giro);
+    wrap.append(vediMano(passo.mano, { vincente: passo.vincente, fiori: passo.fiori }));
+    const cond = [];
+    cond.push(`Sei ${VENTI[posto]}`, `Giro di ${VENTI[giro]}`, passo.modo === 'pesca' ? 'Vinci pescando' : 'Vinci sullo scarto');
+    (passo.condizioni || []).forEach(c => cond.push(c.charAt(0).toUpperCase() + c.slice(1)));
+    wrap.append(chips(cond));
+    if (passo.dora && passo.dora.length) wrap.append(h('div', { class: 'dora-v' }, h('span', {}, 'Indicatore del dora'), ...passo.dora.map(d => UI.tessera(d))));
+    if (passo.ura && passo.ura.length) wrap.append(h('div', { class: 'dora-v' }, h('span', {}, 'Indicatore dell\'ura-dora'), ...passo.ura.map(d => UI.tessera(d))));
+  }
+
+  // il conto dei punti calcolato dal programma, come elenco voce per voce (per il riichi anche il conto dei fu)
   function contoPunti(calc) {
-    if (!calc || !calc.voci || !calc.voci.length) return null;
+    if (!calc || !calc.voci || !calc.voci.length) return calc && calc.motivo ? [h('p', { class: 'analisi' }, calc.motivo)] : null;
     // il nome di ogni voce apre la sua scheda del prontuario (in una finestra: la partita resta dov'è)
     const nome = v => (MJ.prontuarioUI ? MJ.prontuarioUI.nomeVoce(calc.reg, v) : h('span', {}, v.nome));
     const rows = calc.voci.map(v => h('div', { class: 'riga' }, nome(v), h('span', {}, v.val)));
     const out = [h('div', { class: 'conto' }, ...rows, h('div', { class: 'riga tot' }, h('span', {}, 'Totale'), h('span', {}, calc.totale || '')))];
+    if (calc.dettaglio && calc.dettaglio.length) out.push(h('div', { class: 'conto fu' }, h('div', { class: 'riga tit' }, h('span', {}, calc.dettaglioTitolo || 'Dettaglio'), h('span', {}, '')),
+      ...calc.dettaglio.map(v => h('div', { class: 'riga' }, h('span', {}, v.nome), h('span', {}, v.val)))));
     if (calc.pagam && calc.pagam.length) out.push(h('p', { class: 'analisi' }, calc.pagam.join(' ')));
     return out;
   }
 
-  return { prova, vediMano, tastiera, testo, elCombinazione, codiciCombinazione, contoPunti, opzioni, PROFILO, VENTI, chips };
+  return { prova, vediMano, tastiera, testo, elCombinazione, codiciCombinazione, contoPunti, opzioni, PROFILO, VENTI, chips, scartiV, vociProntuario };
 })();

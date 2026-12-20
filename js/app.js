@@ -1,11 +1,11 @@
 // ===== Navigazione, testata, divisa =====
 const VISTE = {
   scegli: vistaScegli, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
-  sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni, prontuario: vistaProntuario,
+  sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni, catalogo: vistaCatalogo, prontuario: vistaProntuario,
 };
 // la voce Prontuario c'è solo nella barra laterale del computer: sul telefono si apre da Lezioni
 const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['prontuario', 'Prontuario', 'i-prontuario', 'lato'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
-const NAV_ALTRE = [['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']];
+const NAV_ALTRE = [['catalogo', 'Esercizi'], ['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']];
 const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
 function go(route) { if (location.hash.slice(1) === route) render(); else location.hash = route; }

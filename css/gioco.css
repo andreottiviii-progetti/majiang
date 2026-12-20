@@ -78,6 +78,43 @@ body[data-divisa="cinese"] .lez-t { letter-spacing: -.5px; font-size: 19px; }
 body[data-divisa="cinese"] .lez-n { color: var(--acc); }
 body[data-divisa="cinese"] .lez { border-bottom: 2px solid #000; }
 .lezione-host { display: block; }
+/* il corso a parti: percorso (una riga per parte), parti apribili, elenco a sinistra diviso in parti */
+.parti-r { display: flex; flex-direction: column; margin: 4px 0 2px; }
+.parte-r { display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; column-gap: 8px; align-items: baseline; padding: 8px 0 9px; text-decoration: none; color: inherit; border-bottom: 1px solid var(--line-soft); }
+.parte-r .celle { grid-column: 1 / -1; margin-top: 6px; gap: 2px; border: 0 !important; }
+[data-divisa] .parte-r .celle i { height: 8px; width: auto; border-radius: 0; border: 0; background: var(--line-soft); justify-self: stretch; }
+[data-divisa] .parte-r .celle i.fatta { background: var(--acc2); }
+[data-divisa] .parte-r .celle i.ora { background: var(--acc); height: 12px; align-self: end; }
+.parte-n { font-family: var(--titoli); font-weight: 900; font-size: 20px; line-height: 1; color: var(--acc2); }
+.parte-t { font-family: var(--titoli); font-weight: 800; font-size: 16px; line-height: 1.15; }
+.parte-c { font-size: 12px; font-weight: 900; letter-spacing: 1px; }
+.parte-r.ora .parte-t { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; text-decoration-color: var(--acc); }
+.parte-r.fatta .parte-c::before { content: "✓ "; }
+.parte-h { margin: 0 0 4px; }
+.parte-s { margin: 0 0 6px; font-size: 14px; line-height: 1.35; color: var(--dim); }
+.parte-d > summary { display: flex; justify-content: space-between; align-items: center; gap: 10px; list-style: none; padding: 10px 0; font-size: 12px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; border-top: 2px solid var(--line); }
+.parte-d > summary::-webkit-details-marker { display: none; }
+.parte-fr::after { content: "+"; font-size: 22px; line-height: 1; font-weight: 900; }
+.parte-d[open] .parte-fr::after { content: "−"; }
+.parte-d[open] > summary { border-bottom: 1px solid var(--line-soft); }
+body[data-divisa="riichi"] .parte-n { font-weight: 400; color: var(--yellow); font-size: 24px; }
+body[data-divisa="riichi"] .parte-t { font-weight: 400; text-transform: uppercase; font-size: 18px; }
+body[data-divisa="riichi"] .parte-d > summary { border-top-color: var(--yellow); }
+body[data-divisa="hk"] .parte-n { color: var(--cyan); }
+body[data-divisa="hk"] .parte-t { text-transform: uppercase; color: var(--yellow); font-size: 18px; }
+body[data-divisa="hk"] .parte-d > summary { border-top-color: var(--cyan); color: var(--cyan); }
+body[data-divisa="cinese"] .parte-r { border-bottom: 2px solid #000; }
+body[data-divisa="cinese"] .parte-n { color: var(--acc); }
+body[data-divisa="cinese"] .parte-d > summary { border-top: 3px solid #000; }
+/* prova "combinazioni": più risposte insieme */
+body .opzioni.multi .btn.opz.sel { outline: 3px solid var(--acc); outline-offset: -3px; }
+body .opzioni.multi .btn.opz.sel::before { content: "● "; }
+body .opzioni.multi .btn.opz.giusta::before { content: "✓ "; }
+.conto.fu { margin-top: 4px; border-top-width: 1px; }
+/* collegamenti al prontuario sotto la spiegazione di una prova e alla fine della lezione */
+.pr-voci { display: flex; flex-wrap: wrap; gap: 4px 14px; align-items: baseline; margin: 10px 0 4px; font-size: 14px; font-weight: 700; }
+.pr-voci-e { flex-basis: 100%; font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; }
+.conto .riga.tit { font-weight: 900; font-size: 12px; letter-spacing: 1px; text-transform: uppercase; }
 button.mini { text-align: left; border: 0; background: none; padding: 0; color: inherit; font-family: var(--corpo); }
 body[data-divisa="riichi"] button.mini { padding: 9px 10px; background: rgba(0,0,0,.28); }
 body[data-divisa="hk"] button.mini { padding: 9px 10px 10px; background: var(--night2); border-top: 4px solid var(--violet); }

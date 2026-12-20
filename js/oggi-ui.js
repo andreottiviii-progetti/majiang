@@ -4,17 +4,30 @@
 const OGGI_N = 3;
 const OGGI = {
   banco: reg => MJ.eserciziDati[LEZ.chiave(reg)] || [],
+  // un esercizio per codice: prima quelli fatti a mano, poi il catalogo (js/catalogo-ui.js)
+  trova(reg, id) { return OGGI.banco(reg).find(e => e.id === id) || (typeof CAT !== 'undefined' ? CAT.trova(reg, id) : null); },
   livello(reg) { return Math.max(1, Math.min(5, 1 + Math.floor(Store.r(reg).esercizi.giusti / 9))); },
-  // sceglie n esercizi: livelli L-1 e L, tipi diversi, quelli non ancora visti prima
+  // sceglie n esercizi: livelli L-1 e L, tipi diversi, quelli non ancora visti prima.
+  // Uno su tre viene dal catalogo (js/catalogo-ui.js), ai livelli corrispondenti (un livello di Oggi = due del catalogo);
+  // quando gli esercizi fatti a mano di questo livello sono finiti, il catalogo prende tutto il posto.
   scegli(reg, seme, n, livello, escludi) {
     const rnd = MJ.tavolo.rng(seme), R = Store.r(reg), visti = new Set(R.visti || []);
     escludi = new Set(escludi || []);
+    const haCat = typeof CAT !== 'undefined' && CAT.indice(reg).items.length > 0;
+    const catPool = haCat ? CAT.meta(reg).filter(e => e.livello <= livello && e.livello >= Math.max(1, livello - 1) && !escludi.has(e.id) && !visti.has(e.id) && !CAT.risolto(reg, e.id)) : [];
     let pool = OGGI.banco(reg).filter(e => e.livello <= livello && e.livello >= Math.max(1, livello - 1) && !escludi.has(e.id));
     if (pool.length < n * 2) pool = OGGI.banco(reg).filter(e => e.livello <= livello + 1 && !escludi.has(e.id));
-    const nuovi = pool.filter(e => !visti.has(e.id)), usa = nuovi.length >= n ? nuovi : pool;
-    const mescolati = MJ.tavolo.mescola(usa, rnd), scelti = [], tipi = new Set();
-    for (const e of mescolati) { if (scelti.length < n && !tipi.has(e.tipo)) { scelti.push(e); tipi.add(e.tipo); } }
-    for (const e of mescolati) { if (scelti.length < n && !scelti.includes(e)) scelti.push(e); }
+    let nuovi = pool.filter(e => !visti.has(e.id));
+    let daCat = n >= 3 && catPool.length >= 3 ? 1 : 0;
+    if (nuovi.length < n * 2 && catPool.length >= n) { pool = catPool; nuovi = catPool; daCat = 0; }
+    const usa = nuovi.length >= n - daCat ? nuovi : pool;
+    const mescolati = MJ.tavolo.mescola(usa, rnd), scelti = [], tipi = new Set(), voglio = n - daCat;
+    for (const e of mescolati) { if (scelti.length < voglio && !tipi.has(e.tipo)) { scelti.push(e); tipi.add(e.tipo); } }
+    for (const e of mescolati) { if (scelti.length < voglio && !scelti.includes(e)) scelti.push(e); }
+    if (daCat) {
+      const m = MJ.tavolo.mescola(catPool, rnd), diverso = m.find(e => !tipi.has(e.tipo)) || m[0];
+      scelti.push(diverso);
+    }
     return scelti.map(e => e.id);
   },
   ricorda(reg, id) {
@@ -62,6 +75,9 @@ function vistaOggi(view) {
           h('h3', {}, 'Quale ti manca?'),
           h('div', { class: 'riga-tessere' }, ...['4s', '5s'].map(c => MJ.ui.tessera(c))),
           h('small', {}, st.manca.giri ? `GIRI OGGI: ${st.manca.giri}` : 'UN GIRO DA 5')))),
+      blocco('CATALOGO', h('h3', { class: 'cat-oggi-t' }, 'Catalogo di esercizi'),
+        h('p', { class: 'small dim' }, typeof CAT !== 'undefined' && CAT.indice(reg).items.length ? `${MJ.calcolo.num(CAT.indice(reg).items.length)} esercizi in ${CAT.LIVELLI} livelli, per tema, senza fine.` : ''),
+        h('div', { class: 'azioni' }, btn('Apri il catalogo', () => go('catalogo'), 'alt'), typeof CAT !== 'undefined' && CAT.dovuti(reg).length ? btn(`Ripasso · ${CAT.dovuti(reg).length}`, () => go('catalogo/ripasso'), 'alt') : null)),
       blocco('PERCORSO', h('div', { class: 'lezione-riga' },
         h('div', { class: 'grande' }, String(prossima ? prossima.n : perc.length).padStart(2, '0'), h('span', {}, '/' + String(perc.length).padStart(2, '0'))),
         h('h3', {}, prossima ? prossima.titolo : 'Percorso finito', h('small', {}, `Lezioni · ${R.nome} · ${fatte} fatte`))),
@@ -82,11 +98,11 @@ function vistaOggi(view) {
 const OGGI_TIPI = { riconosci: 'Riconosci la tessera', scarta: 'Quale scarti', attese: 'Che cosa aspetti', punti: 'Conta i punti', scelta: 'Domanda', tocca: 'Trova le tessere', completa: 'Mano completa?' };
 function disegnaInPiu(el, reg) {
   el.innerHTML = '';
-  const st = statoOggi(), banco = OGGI.banco(reg), T = MJ.tessere;
+  const st = statoOggi(), T = MJ.tessere;
   // 1. il giro di oggi: i tre esercizi, fatti, in corso, da fare
   const fatti = Math.min(st.pos, st.ids.length);
   const giro = h('div', { class: 'giro-oggi' }, ...st.ids.map((id, i) => {
-    const E = banco.find(e => e.id === id) || {}, stato = i < st.pos ? 'fatto' : (i === st.pos ? 'ora' : 'poi');
+    const E = OGGI.trova(reg, id) || {}, stato = i < st.pos ? 'fatto' : (i === st.pos ? 'ora' : 'poi');
     const p = st.esiti[i] || 0;
     return h('div', { class: 'go-c ' + stato },
       h('span', { class: 'go-n' }, String(i + 1).padStart(2, '0')),
@@ -127,7 +143,7 @@ function disegnaInPiu(el, reg) {
 function disegnaOggi(host, dopo) {
   host.innerHTML = '';
   const reg = Store.data.regola, st = statoOggi();
-  const banco = OGGI.banco(reg), trova = id => banco.find(e => e.id === id);
+  const trova = id => OGGI.trova(reg, id);
   if (st.pos >= st.ids.length) return disegnaFattoOggi(host, st, dopo);
   const E = trova(st.ids[st.pos]);
   if (!E) { st.pos++; Store.save(); return disegnaOggi(host, dopo); }
@@ -135,6 +151,7 @@ function disegnaOggi(host, dopo) {
     st.esiti.push(info.punti); st.pos++;
     OGGI.ricorda(reg, E.id);
     Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
+    if (E.rec) CAT.segna(reg, E.id, info.punti, E.rec);
     if (info.punti) Store.addPerle(info.punti); else Store.save();
     disegnaOggi(host, dopo); if (dopo) dopo();
     suInizio();
@@ -155,12 +172,13 @@ function disegnaFattoOggi(host, st, dopo) {
     }, 'alt'))));
 }
 function disegnaExtra(host, st, dopo) {
-  const reg = Store.data.regola, ex = st.extra, banco = OGGI.banco(reg);
-  const E = banco.find(e => e.id === ex.ids[ex.pos]);
+  const reg = Store.data.regola, ex = st.extra;
+  const E = OGGI.trova(reg, ex.ids[ex.pos]);
   if (!E) { ex.pos++; Store.save(); return disegnaOggi(host, dopo); }
   const el = MJ.comp.prova(E, { reg, avanti: ex.pos + 1 >= ex.ids.length ? 'Finito' : 'Avanti', onFine: info => {
     ex.pos++; OGGI.ricorda(reg, E.id);
     Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
+    if (E.rec) CAT.segna(reg, E.id, info.punti, E.rec);
     Store.save(); disegnaOggi(host, dopo); suInizio();
   } });
   host.append(blocco('ALLENAMENTO', tag('Senza perle', `${ex.pos + 1} / ${ex.ids.length}`), el));

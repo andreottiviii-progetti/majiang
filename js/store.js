@@ -10,6 +10,7 @@ const DATI_REGOLA = () => ({
   partite: { giocate: 0, vinte: 0 },
   live: [],         // partite sul set vero (contapunti)
   liveEliminate: [],
+  cat: { e: {}, x: {}, tutti: false },   // catalogo degli esercizi: e = id -> [tentativi, giuste, serie, ultimo giorno, ripasso dal giorno, istante]; x = esercizi generati sbagliati (per il ripasso)
 });
 const DEFAULT_DATA = () => ({
   v: 1, created: today(),
