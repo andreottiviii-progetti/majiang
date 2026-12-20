@@ -40,6 +40,12 @@ function vistaLezioni(view, n) {
       h('span', { class: 'lez-c' }, h('span', { class: 'lez-t' }, x.titolo), h('span', { class: 'lez-s' }, x.sommario), h('span', { class: 'lez-st' }, u.lezione ? '✓ ' + stato : stato + (nProve ? ` · ${nProve} prove` : ''))));
   });
   view.append(blocco('LEZIONI', tag('Tutte le lezioni', R.nome), h('div', { class: 'lez-lista' }, ...righe)));
+  if (MJ.prontuario) {
+    const nComb = MJ.prontuario.di(reg).filter(x => x.tipo !== 'scheda').length;
+    view.append(blocco('PRONTUARIO', tag('Il prontuario', `${nComb} combinazioni`),
+      h('p', {}, 'Tutte le combinazioni che danno punti, con il valore, la spiegazione e una mano d\'esempio calcolata dal programma. Più le tabelle dei punti.'),
+      h('div', { class: 'azioni' }, h('a', { href: '#prontuario', class: 'btn primary' }, 'Apri il prontuario'))));
+  }
   view.append(piede());
 }
 

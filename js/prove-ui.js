@@ -271,7 +271,9 @@ MJ.comp = (function () {
   // il conto dei punti calcolato dal programma, come elenco voce per voce
   function contoPunti(calc) {
     if (!calc || !calc.voci || !calc.voci.length) return null;
-    const rows = calc.voci.map(v => h('div', { class: 'riga' }, h('span', {}, v.nome), h('span', {}, v.val)));
+    // il nome di ogni voce apre la sua scheda del prontuario (in una finestra: la partita resta dov'è)
+    const nome = v => (MJ.prontuarioUI ? MJ.prontuarioUI.nomeVoce(calc.reg, v) : h('span', {}, v.nome));
+    const rows = calc.voci.map(v => h('div', { class: 'riga' }, nome(v), h('span', {}, v.val)));
     const out = [h('div', { class: 'conto' }, ...rows, h('div', { class: 'riga tot' }, h('span', {}, 'Totale'), h('span', {}, calc.totale || '')))];
     if (calc.pagam && calc.pagam.length) out.push(h('p', { class: 'analisi' }, calc.pagam.join(' ')));
     return out;

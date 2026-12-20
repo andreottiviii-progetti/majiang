@@ -1,9 +1,10 @@
 // ===== Navigazione, testata, divisa =====
 const VISTE = {
   scegli: vistaScegli, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
-  sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni,
+  sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni, prontuario: vistaProntuario,
 };
-const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
+// la voce Prontuario c'è solo nella barra laterale del computer: sul telefono si apre da Lezioni
+const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['prontuario', 'Prontuario', 'i-prontuario', 'lato'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
 const NAV_ALTRE = [['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']];
 const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
@@ -50,8 +51,8 @@ function costruisciRegole() {
 }
 function costruisciBarra() {
   const b = $('#barra'); b.innerHTML = '';
-  for (const [id, label, ic] of NAV) {
-    const a = h('a', { href: '#' + id, 'data-v': id });
+  for (const [id, label, ic, cls] of NAV) {
+    const a = h('a', { href: '#' + id, 'data-v': id, class: cls || null });
     const sv = document.createElementNS(SVGNS, 'svg'); sv.setAttribute('aria-hidden', 'true');
     sv.innerHTML = `<use href="#${ic}"/>`;
     a.append(sv, h('span', {}, label));
@@ -60,7 +61,7 @@ function costruisciBarra() {
   // sul computer la barra è laterale e porta anche le altre schermate (sul telefono stanno in fondo alle pagine)
   for (const [id, label] of NAV_ALTRE) b.append(h('a', { href: '#' + id, 'data-v': id, class: 'sec' }, label));
 }
-function setNav(id) { $$('#barra a').forEach(a => { const on = a.dataset.v === id; a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
+function setNav(id) { const tel = window.innerWidth < 1024; $$('#barra a').forEach(a => { const on = a.dataset.v === id || (tel && id === 'prontuario' && a.dataset.v === 'lezioni'); a.classList.toggle('on', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); }); }
 function refreshChrome() {
   if (!$('#testata')) return;
   costruisciTestata();

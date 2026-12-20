@@ -33,19 +33,19 @@ MJ.calcolo = (function () {
 
   // ---------------------------------------------------------------- riichi
   function descriviRiichi(r, tsumo, mazziere) {
-    const o = { ok: !!r.vince, completa: r.vince || !!r.completaSenzaYaku, unita: 'han', valore: r.vince ? r.han : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: r };
+    const o = { reg: 'riichi', ok: !!r.vince, completa: r.vince || !!r.completaSenzaYaku, unita: 'han', valore: r.vince ? r.han : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: r };
     if (!r.vince) { o.motivo = r.completaSenzaYaku ? 'La mano è completa ma senza yaku: non si può vincere.' : (r.motivo || 'La mano non è completa.'); return o; }
     if (r.yakuman > 0) {
-      r.yaku.forEach(y => o.voci.push({ nome: `${y.nome} · ${y.italiano}`, val: y.yakuman === 2 ? 'doppio yakuman' : 'yakuman' }));
+      r.yaku.forEach(y => o.voci.push({ nome: `${y.nome} · ${y.italiano}`, val: y.yakuman === 2 ? 'doppio yakuman' : 'yakuman', chiave: y.yakuman === 2 ? y.id + '@2' : y.id }));
       o.totale = r.limite ? (NOMI_LIMITI[r.limite] || r.limite) : 'Yakuman';
       o.valore = 'yakuman';
     } else {
-      r.yaku.forEach(y => o.voci.push({ nome: `${y.nome} · ${y.italiano}`, val: `${y.han} han` }));
+      r.yaku.forEach(y => o.voci.push({ nome: `${y.nome} · ${y.italiano}`, val: `${y.han} han`, chiave: y.id }));
       const d = r.dora || {};
-      if (d.dora) o.voci.push({ nome: 'Dora', val: `${d.dora} han` });
-      if (d.kan) o.voci.push({ nome: 'Dora da kong', val: `${d.kan} han` });
-      if (d.ura) o.voci.push({ nome: 'Ura-dora', val: `${d.ura} han` });
-      if (d.rossi) o.voci.push({ nome: 'Cinque rossi', val: `${d.rossi} han` });
+      if (d.dora) o.voci.push({ nome: 'Dora', val: `${d.dora} han`, chiave: 'dora' });
+      if (d.kan) o.voci.push({ nome: 'Dora da kong', val: `${d.kan} han`, chiave: 'kandora' });
+      if (d.ura) o.voci.push({ nome: 'Ura-dora', val: `${d.ura} han`, chiave: 'uradora' });
+      if (d.rossi) o.voci.push({ nome: 'Cinque rossi', val: `${d.rossi} han`, chiave: 'akadora' });
       o.totale = `${r.han} han, ${r.fu} fu` + (r.limite ? ` · ${NOMI_LIMITI[r.limite] || r.limite}` : '');
       o.dettaglio = (r.fuVoci || []).map(f => ({ nome: f.voce, val: `${f.fu > 0 ? '+' : ''}${f.fu}` }));
       o.dettaglioTitolo = `Conto dei fu: ${r.fu}`;
@@ -62,9 +62,9 @@ MJ.calcolo = (function () {
   // ---------------------------------------------------------------- Hong Kong
   function descriviHk(c, modo, opz) {
     const P = MJ.punti.hongkong;
-    const o = { ok: !!c.valida, completa: !!c.formaValida, unita: 'faan', valore: c.valida ? c.faan : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: c };
+    const o = { reg: 'hk', ok: !!c.valida, completa: !!c.formaValida, unita: 'faan', valore: c.valida ? c.faan : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: c };
     if (!c.formaValida) { o.motivo = 'La mano non è completa' + (c.motivo ? ` (${c.motivo})` : '') + '.'; return o; }
-    c.voci.forEach(v => o.voci.push({ nome: (v.cant ? v.cant + ' · ' : '') + v.nome + (v.nota ? ` (${v.nota})` : ''), val: v.limite ? 'limite' : `${v.faan} faan` }));
+    c.voci.forEach(v => o.voci.push({ nome: (v.cant ? v.cant + ' · ' : '') + v.nome + (v.nota ? ` (${v.nota})` : ''), val: v.limite ? 'limite' : `${v.faan} faan`, chiave: v.id }));
     o.totale = c.limite ? `Mano limite: ${c.faan} faan` : `${c.faanTot} faan` + (c.faanTot > opz.tetto ? ` (tetto ${opz.tetto})` : '');
     o.righe = c.letturaTesto ? [c.letturaTesto] : [];
     if (!c.valida) { o.motivo = `Non si può vincere: ${c.motivo || 'meno di ' + opz.minimo + ' faan'}.`; return o; }
@@ -79,10 +79,10 @@ MJ.calcolo = (function () {
   // ---------------------------------------------------------------- cinese ufficiale
   function descriviMcr(r, modo) {
     const P = MJ.punti.mcr;
-    const o = { ok: !!r.puoVincere, completa: !!r.valido, unita: 'punti', valore: r.valido ? r.totale : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: r };
+    const o = { reg: 'mcr', ok: !!r.puoVincere, completa: !!r.valido, unita: 'punti', valore: r.valido ? r.totale : 0, voci: [], righe: [], pagam: [], incasso: 0, dettaglio: [], raw: r };
     if (!r.valido) { o.motivo = r.spiegazione || 'La mano non è completa.'; return o; }
-    r.fan.forEach(f => o.voci.push({ nome: `${f.it} · ${f.pinyin}`, val: f.volte > 1 ? `${f.valore} × ${f.volte}` : `${f.valore}` }));
-    if (r.fiori) o.voci.push({ nome: `Fiori e stagioni (${r.fiori})`, val: String(r.fiori) });
+    r.fan.forEach(f => o.voci.push({ nome: `${f.it} · ${f.pinyin}`, val: f.volte > 1 ? `${f.valore} × ${f.volte}` : `${f.valore}`, chiave: 'n' + f.n }));
+    if (r.fiori) o.voci.push({ nome: `Fiori e stagioni (${r.fiori})`, val: String(r.fiori), chiave: 'n81' });
     o.totale = `${r.totale} punti` + (r.fiori ? ` (${r.puntiBase} + ${r.fiori} fiori)` : '');
     o.righe = r.lettura ? [typeof r.lettura === 'string' ? r.lettura : (r.lettura.testo || '')].filter(Boolean) : [];
     if (!r.puoVincere) { o.motivo = `Servono almeno 8 punti senza contare i fiori: qui ce ne sono ${r.puntiBase}. Non si può vincere.`; return o; }

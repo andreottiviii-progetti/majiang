@@ -1,14 +1,15 @@
 // Service worker: l'app funziona anche senza internet.
 // Con la rete chiede sempre prima i file nuovi; la copia salvata serve solo offline.
 // A ogni pubblicazione cambia VERSION.
-const VERSION = 'majiang-2026-12-18-5';
+const VERSION = 'majiang-2026-12-20-1';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/gioco.css',
   'js/config.js', 'js/util.js', 'js/tessere.js', 'js/mano.js', 'js/tavolo.js', 'js/disegni-tessere.js', 'js/ui-tessere.js',
   'js/store.js', 'js/chiave.js', 'js/sync.js',
   'js/punti-riichi.js', 'js/partita-riichi.js', 'js/punti-hongkong.js', 'js/partita-hongkong.js', 'js/punti-mcr.js', 'js/partita-mcr.js',
   'js/avversari.js', 'js/lezioni-dati.js', 'js/esercizi-dati.js',
-  'js/calcolo-ui.js', 'js/prove-ui.js', 'js/viste.js', 'js/lezioni-ui.js', 'js/oggi-ui.js', 'js/gioca.js', 'js/contapunti.js', 'js/app.js',
+  'js/calcolo-ui.js', 'js/prove-ui.js', 'js/viste.js', 'js/lezioni-ui.js', 'js/oggi-ui.js', 'js/gioca.js', 'js/contapunti.js',
+  'js/prontuario-dati.js', 'js/prontuario-riichi.js', 'js/prontuario-hk.js', 'js/prontuario-mcr.js', 'js/prontuario-ui.js', 'js/app.js',
   'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png',
 ];
 // (mai nella cache: bozze/, ricerca/, prove/, tools/, collaudo/ e i font .ttf)
