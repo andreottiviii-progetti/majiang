@@ -20,34 +20,6 @@ function piede() {
     ...[['catalogo', 'Esercizi'], ['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']].map(([id, t]) => h('a', { href: '#' + id, 'data-v': id }, t)));
 }
 
-// ---------- Scelta del regolamento (prima schermata, divisa Lacca) ----------
-const COLORI_DIVISE = { riichi: ['#0a6a42', '#ffd21a', '#e0201b', '#3d1d0c'], hk: ['#07060e', '#ff2a8a', '#19e6ff', '#ffe23d'], mcr: ['#d4001a', '#000000', '#ffffff'] };
-function vistaScegli(view) {
-  const attuale = Store.data.regola;
-  view.append(h('header', { class: 'pagina scelta-testa' },
-    h('p', { class: 'kicker' }, attuale ? 'Cambia regolamento' : 'Per cominciare'),
-    h('h1', {}, 'Scegli il regolamento'),
-    h('p', { class: 'lede' }, 'Tre modi di giocare, tre divise. Si può cambiare quando vuoi: i progressi di ognuno restano al loro posto.')));
-  const lista = h('div', { class: 'scelte' });
-  ORDINE_REGOLE.forEach((id, i) => {
-    const R = REGOLE[id];
-    lista.append(h('button', { class: 'carta' + (attuale === id ? ' on' : ''), type: 'button', 'data-r': id, onclick: () => scegli(id) },
-      h('span', { class: 'carta-n' }, String(i + 1).padStart(2, '0')),
-      h('span', { class: 'carta-corpo' },
-        h('span', { class: 'carta-riga' }, h('span', { class: 'carta-nome' }, R.nome), h('span', { class: 'carta-han', 'aria-hidden': 'true' }, R.han)),
-        h('span', { class: 'carta-paese' }, R.paese),
-        h('span', { class: 'carta-desc' }, R.breve),
-        h('span', { class: 'carta-colori', 'aria-hidden': 'true' }, ...COLORI_DIVISE[id].map(c => h('i', { style: { background: c } })))),
-      h('span', { class: 'carta-vai', 'aria-hidden': 'true' }, '→')));
-  });
-  view.append(lista);
-  if (Sync.on && !Sync.logged) view.append(h('details', { class: 'sezione-password' }, h('summary', {}, 'Ho una password'), h('p', { class: 'dim' }, 'Serve solo a chi l\'ha ricevuta: con la password i progressi passano dal computer al telefono.'), loginForm(() => go(Store.data.regola ? 'oggi' : 'scegli'))));
-}
-function scegli(id) {
-  Store.data.regola = id; Store.data.seen.scelta = true; Store.save();
-  go('oggi');
-}
-
 // ---------- Sfida della settimana ----------
 function vistaSfida(view) {
   const d = Store.data, riv = d.rival, ws = weekStart();
@@ -200,8 +172,8 @@ function vistaImpostazioni(view) {
     h('p', { class: 'dim' }, 'I progressi stanno solo su questo dispositivo. Per passarli dal computer al telefono (o viceversa) scarica il file e caricalo dall\'altra parte.'),
     h('div', { class: 'azioni' }, btn('Scarica i progressi', exp, 'alt'), h('label', { class: 'btn alt', for: 'impFile' }, 'Carica da file'), file), msg));
   view.append(blocco('ALTRO', h('div', { class: 'azioni' },
-    btn('Schermata di scelta', () => go('scegli'), 'alt'),
+    btn('Torna alla home', () => go('home'), 'alt'),
     btn('Rifai gli esercizi di oggi', () => { if (d.daily) delete d.daily[d.regola]; Store.save(); go('oggi'); }, 'alt'),
-    btn('Azzera tutto', () => { if (confirm('Cancellare tutti i progressi di questo dispositivo? Non si torna indietro.')) { localStorage.removeItem(STORE_KEY); Store.data = DEFAULT_DATA(); Store.save(); go('scegli'); } }, 'alt pericolo'))));
+    btn('Azzera tutto', () => { if (confirm('Cancellare tutti i progressi di questo dispositivo? Non si torna indietro.')) { localStorage.removeItem(STORE_KEY); Store.data = DEFAULT_DATA(); Store.save(); go('home'); } }, 'alt pericolo'))));
   view.append(piede());
 }

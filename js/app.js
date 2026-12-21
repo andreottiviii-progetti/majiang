@@ -1,6 +1,6 @@
 // ===== Navigazione, testata, divisa =====
 const VISTE = {
-  scegli: vistaScegli, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
+  home: vistaHome, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
   sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni, catalogo: vistaCatalogo, prontuario: vistaProntuario,
 };
 // la voce Prontuario c'è solo nella barra laterale del computer: sul telefono si apre da Lezioni
@@ -8,11 +8,14 @@ const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['
 const NAV_ALTRE = [['catalogo', 'Esercizi'], ['sfida', 'Sfida'], ['progressi', 'Progressi'], ['impostazioni', 'Impostazioni']];
 const GS = ['dom', 'lun', 'mar', 'mer', 'gio', 'ven', 'sab'], MS = ['gen', 'feb', 'mar', 'apr', 'mag', 'giu', 'lug', 'ago', 'set', 'ott', 'nov', 'dic'];
 
+// le schermate che hanno senso solo con un regolamento scelto: senza, si torna alla home
+const VISTE_CON_REGOLA = ['oggi', 'lezioni', 'gioca', 'contapunti', 'catalogo', 'prontuario'];
+
 function go(route) { if (location.hash.slice(1) === route) render(); else location.hash = route; }
 
-// La divisa (grafica) segue il regolamento scelto; la scelta iniziale e i regolamenti senza divisa propria vestono Lacca
+// La divisa (grafica) segue il regolamento scelto; la home e i regolamenti senza divisa propria vestono Lacca
 function divisaAttuale(id) {
-  if (id === 'scegli') return DIVISA_COMUNE;
+  if (id === 'home') return DIVISA_COMUNE;
   const R = REGOLE[Store.data.regola];
   return R ? R.divisa : DIVISA_COMUNE;
 }
@@ -33,13 +36,13 @@ function costruisciTestata() {
   const serie = Store.streak();
   t.append(
     h('div', { class: 't-sx' },
-      h('h1', { class: 'marchio' }, h('span', {}, 'MA'), h('span', {}, 'JIANG')),
+      h('h1', { class: 'marchio' }, h('a', { href: '#home', 'aria-label': 'Majiang, la home' }, h('span', {}, 'MA'), h('span', {}, 'JIANG'))),
       h('p', { class: 't-data' },
         h('span', { class: 'gl' }, GIORNI[d.getDay()]),
         h('span', { class: 'dn' }, `${String(d.getDate()).padStart(2, '0')}.${String(d.getMonth() + 1).padStart(2, '0')}.${d.getFullYear()}`),
         h('span', { class: 'gs' }, GS[d.getDay()]), h('span', { class: 'ms' }, MS[d.getMonth()]), h('span', { class: 'nn' }, String(d.getDate())),
         serie ? h('span', { class: 'serie' }, plural(serie, 'giorno', 'giorni') + ' di fila') : null)),
-    h('div', { class: 't-han', 'aria-hidden': 'true' }, R ? R.hanInsegna : '麻將'));
+    h('div', { class: 't-han', 'aria-hidden': 'true' }, R && !document.body.classList.contains('home') ? R.hanInsegna : '麻將'));
 }
 function costruisciRegole() {
   const r = $('#regole'); r.innerHTML = '';
@@ -69,12 +72,14 @@ function refreshChrome() {
 
 function render() {
   const [id0, ...args] = (location.hash.slice(1) || '').split('/');
-  let id = VISTE[id0] ? id0 : (Store.data.regola ? 'oggi' : 'scegli');
-  // senza regolamento si parte sempre dalla scelta
-  if (!Store.data.regola) id = 'scegli';
-  if (location.hash.slice(1) !== id && !VISTE[id0]) history.replaceState(null, '', '#' + id);
+  // senza indirizzo (o con #scegli, il vecchio indirizzo della scelta) si apre la home
+  let id = VISTE[id0] ? id0 : 'home';
+  // senza regolamento le schermate che ne hanno bisogno rimandano alla home
+  if (!Store.data.regola && VISTE_CON_REGOLA.includes(id)) id = 'home';
+  if (id0 && location.hash.slice(1) !== id && (!VISTE[id0] || id === 'home')) history.replaceState(null, '', '#' + id);
   applicaDivisa(id);
-  document.body.classList.toggle('scegli', id === 'scegli');
+  document.body.classList.toggle('home', id === 'home');
+  document.body.classList.toggle('home-nuova', id === 'home' && !Store.data.regola);
   document.body.classList.remove('in-gioco');
   if (window.MJ_giocoStop) window.MJ_giocoStop();   // chi stava giocando esce dalla partita (resta salvata)
   document.body.dataset.vista = id;
@@ -82,7 +87,7 @@ function render() {
   const main = $('#main'); main.innerHTML = '';
   const view = h('div', { class: 'view view-' + id });
   main.append(view);
-  setNav(id === 'scegli' ? '' : id);
+  setNav(id === 'home' ? '' : id);
   VISTE[id](view, ...args.map(decodeURIComponent));
   suInizio();
 }
@@ -93,7 +98,7 @@ function boot() {
   costruisciBarra();
   // online: si scaricano i progressi all'avvio e ogni volta che l'app torna in primo piano
   if (Sync.on && Sync.logged) {
-    Sync.pull().then(() => { const id = (location.hash.slice(1) || 'oggi').split('/')[0]; if (!['oggi', 'scegli'].includes(id)) render(); else refreshChrome(); });
+    Sync.pull().then(() => { const id = (location.hash.slice(1) || 'home').split('/')[0]; if (id !== 'oggi') render(); else refreshChrome(); });
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Sync.pull(); });
   }
   window.addEventListener('hashchange', render);

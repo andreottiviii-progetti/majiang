@@ -19,7 +19,7 @@ button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-c
 .app { max-width: 480px; margin: 0 auto; min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; position: relative; background: var(--app-bg, transparent); }
 #main { flex: 1; min-width: 0; outline: 0; display: flex; flex-direction: column; }
 .view { min-width: 0; counter-reset: bl 1; display: flex; flex-direction: column; flex: 1; }
-body.scegli .regole, body.scegli .barra { display: none; }
+body.home .regole, body.home-nuova .barra { display: none; }
 
 /* ---- tessere ---- */
 .tess { display: block; padding: 0; border: 0; background: none; line-height: 0; width: 100%; min-width: 0; border-radius: 5px; }
@@ -192,25 +192,6 @@ body[data-divisa="cinese"] {
 [data-divisa="cinese"] .tabella .riga { border-bottom-width: 2px; border-color: #000; }
 [data-divisa="cinese"] .punteggio .enorme { letter-spacing: -3px; }
 [data-divisa="cinese"] .punteggio .lato:first-child .enorme { color: var(--acc); }
-
-/* schermata di scelta (sempre Lacca) */
-.scelte { display: flex; flex-direction: column; }
-.carta { display: grid; grid-template-columns: 40px minmax(0, 1fr) 36px; align-items: stretch; text-align: left; padding: 0; border: 0; border-bottom: 3px solid #000; background: #fff; color: #000; border-radius: 0; }
-.carta-n { border-right: 3px solid #000; font-size: 13px; font-weight: 900; color: var(--acc); display: flex; align-items: flex-start; justify-content: center; padding-top: 14px; }
-.carta-corpo { padding: 14px 12px 14px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.carta-riga { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
-.carta-nome { font-size: 34px; font-weight: 900; letter-spacing: -1.6px; line-height: 1; }
-.carta-han { font-family: var(--han); font-size: 30px; font-weight: 700; color: var(--acc); line-height: 1; }
-.carta-paese { font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
-.carta-desc { font-size: 14px; line-height: 1.35; margin: 2px 0 4px; }
-.carta-colori { display: flex; gap: 0; border: 2px solid #000; width: max-content; }
-.carta-colori i { width: 30px; height: 14px; display: block; border-right: 2px solid #000; }
-.carta-colori i:last-child { border-right: 0; }
-.carta-vai { display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 900; border-left: 3px solid #000; }
-.carta:active, .carta.on { background: #000; color: #fff; }
-.carta:active .carta-han, .carta.on .carta-han, .carta:active .carta-n, .carta.on .carta-n { color: #fff; }
-.carta.on .carta-colori, .carta:active .carta-colori { border-color: #fff; }
-.sezione-password { padding: 12px 14px; }
 
 /* =========================================================
    SALA DA GIOCO (riichi)
@@ -415,31 +396,6 @@ body[data-divisa="hk"] {
   body[data-divisa] .regola { flex-direction: row; align-items: baseline; justify-content: flex-start; gap: 12px; text-align: left; }
   body[data-divisa] .regola b { margin: 0; min-width: 2.4em; }
 
-  /* la scelta iniziale: la testata diventa una fascia in alto, le tre carte stanno affiancate */
-  body.scegli[data-divisa] .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
-  body.scegli[data-divisa] #main { grid-column: 1; grid-row: 2; }
-  body.scegli[data-divisa] .barra, body.scegli[data-divisa] .regole { display: none; }
-  body.scegli .testata { grid-template-columns: minmax(0, 1fr) 180px; }
-  body.scegli .t-sx { flex-direction: row; align-items: flex-end; padding: 22px 40px 18px; }
-  body.scegli .marchio { font-size: 92px; letter-spacing: -5px; }
-  body.scegli .marchio span { display: inline; }
-  body.scegli .t-data { margin: 0 0 6px auto; border-top: 0; flex-direction: column; align-items: flex-end; gap: 2px; font-size: 14px; }
-  body.scegli .t-han { writing-mode: horizontal-tb; font-size: 72px; letter-spacing: 0; }
-  .view-scegli .pagina { padding: 34px 40px 26px; }
-  .view-scegli .pagina h1 { font-size: 64px; letter-spacing: -3px; }
-  .view-scegli .lede { font-size: 17px; max-width: 640px; }
-  .scelte { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-top: 3px solid #000; }
-  .carta { grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) 56px; border-bottom: 3px solid #000; border-right: 3px solid #000; min-height: 340px; }
-  .carta:last-child { border-right: 0; }
-  .carta-n { grid-row: 1 / span 2; font-size: 15px; padding-top: 20px; }
-  .carta-corpo { padding: 20px 22px; gap: 10px; }
-  .carta-nome { font-size: 48px; letter-spacing: -2px; }
-  .carta-han { font-size: 42px; }
-  .carta-desc { font-size: 17px; line-height: 1.4; }
-  .carta-colori i { width: 44px; height: 20px; }
-  .carta-vai { grid-column: 2; border-left: 0; border-top: 3px solid #000; justify-content: flex-end; padding: 0 22px; font-size: 26px; }
-  .sezione-password { padding: 22px 40px; max-width: 760px; }
-
   /* pagine: intestazione larga e blocchi su colonne */
   .view { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; align-items: start; }
   .view > * { min-width: 0; }
@@ -572,7 +528,6 @@ body[data-divisa="hk"] {
   [data-divisa="cinese"] .conta-host.tab-mano > .blocco[data-n="PUNTI"], [data-divisa="cinese"] .conta-host.tab-partita > .blocco:not([data-n="MANO"]) { border-left: 3px solid #000; }
   [data-divisa="cinese"] .view-sfida, [data-divisa="cinese"] .view-progressi, [data-divisa="cinese"] .view-impostazioni { align-items: stretch; border-right: 3px solid #000; }
   [data-divisa="cinese"] .view-sfida > .blocco:nth-of-type(odd), [data-divisa="cinese"] .view-progressi > .blocco:nth-of-type(odd), [data-divisa="cinese"] .view-impostazioni > .blocco:nth-of-type(odd) { border-right: 3px solid #000; }
-  [data-divisa="cinese"] .view-scegli .pagina { border-bottom: 0; }
 
   /* ---- Sala da gioco ---- */
   [data-divisa="riichi"] .testata { border-right: 3px solid var(--brass); padding: 24px 20px 14px; }
@@ -662,7 +617,7 @@ body[data-divisa="hk"] {
 
 /* passaggio del mouse (solo dove c'è un mouse: sul telefono non cambia niente) */
 @media (min-width: 700px) and (hover: hover) and (pointer: fine) {
-  .btn:not(:disabled), .regola, .barra a, .li, .carta { transition: background-color .1s, color .1s, transform .08s, box-shadow .08s; }
+  .btn:not(:disabled), .regola, .barra a, .li { transition: background-color .1s, color .1s, transform .08s, box-shadow .08s; }
   button.tess:not(:disabled):hover { transform: translateY(-5px); }
   .lez:hover .lez-t, .li:hover .li-t, button.mini:hover h3 { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; }
   .barra a:not(.on):hover span, .barra a.sec:not(.on):hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
@@ -671,9 +626,6 @@ body[data-divisa="hk"] {
   [data-divisa="cinese"] .regola:not(.on):hover { background: #000; color: #fff; }
   [data-divisa="cinese"] .barra a:not(.on):hover { background: #262626; }
   [data-divisa="cinese"] .lez:hover, [data-divisa="cinese"] .li:not(.aperta):hover, [data-divisa="cinese"] button.mini:hover { background: #f1f1f1; }
-  .carta:hover { background: #000; color: #fff; }
-  .carta:hover .carta-han, .carta:hover .carta-n { color: #fff; }
-  .carta:hover .carta-colori { border-color: #fff; }
   [data-divisa="riichi"] .btn:not(:disabled):not(.alt):hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 var(--ink); }
   [data-divisa="riichi"] .btn.alt:not(:disabled):not(.on):hover, [data-divisa="riichi"] .btn.opz:not(:disabled):hover { background: rgba(255, 255, 255, .14); }
   [data-divisa="riichi"] .regola:not(.on):hover { background: rgba(255, 255, 255, .14); }
@@ -931,4 +883,122 @@ input[type=search] { width: 100%; font: 16px/1.3 var(--corpo); padding: 10px 11p
   .cat-via:hover, .cat-tema:hover { background: var(--card); }
   .cat-lv:not(.chiuso):not(.ora):hover, .cat-sr:hover { border-color: var(--acc); }
   [data-divisa="cinese"] .cat-via:hover { background: #f1f1f1; }
+}
+
+
+/* =========================================================
+   HOME: la mappa delle tre strade (sempre Lacca, fondo rosso pieno; js/home-ui.js)
+   Testata nera sottile con il marchio, poi apertura e biglietto "Riprendi", poi la mappa, poi il go e la password.
+   Prima visita = body.home-nuova (niente biglietto, niente barra); chi ha già scelto vede la barra (in basso sul telefono, in testata sul computer).
+   ========================================================= */
+.marchio a { color: inherit; text-decoration: none; }
+body.home[data-divisa] { background: var(--acc); color: #fff; }
+body.home[data-divisa] .testata { background: #000; display: flex; justify-content: space-between; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; border: 0; }
+body.home[data-divisa] .t-sx { display: block; padding: 0; border: 0; }
+body.home[data-divisa] .marchio { font-size: 22px; line-height: 1; letter-spacing: -.5px; color: #fff; }
+body.home[data-divisa] .marchio span { display: inline; }
+body.home[data-divisa] .marchio span:last-child { color: var(--acc); }
+body.home[data-divisa] .t-data { display: none; }
+body.home[data-divisa] .t-han { writing-mode: horizontal-tb; text-orientation: mixed; font-size: 22px; letter-spacing: 3px; padding: 0; display: block; }
+body.home .view-home { background: var(--acc); }
+
+.hm { position: relative; flex: 1; display: flex; flex-direction: column; min-width: 0; }
+.hm .tess { display: block; line-height: 0; width: auto; border-radius: 0; }
+.hm .tess svg { display: block; width: 100%; height: auto; }
+.hm-apertura { padding: 22px 16px 10px; }
+.hm-apertura h1 { margin: 0; font-size: 46px; line-height: .92; font-weight: 900; letter-spacing: -2.2px; }
+.hm-apertura h1 em { font-style: normal; color: #000; }
+.hm-apertura p { margin: 14px 0 0; font-size: 16px; line-height: 1.4; max-width: 34em; }
+
+/* biglietto Riprendi */
+.hm-biglietto { margin: 16px 16px 6px; background: #fff; color: #000; display: grid; grid-template-columns: minmax(0, 1fr) 92px; position: relative; }
+.hm-biglietto-c { padding: 12px 12px 12px 14px; border-right: 2px dashed #000; min-width: 0; }
+.hm-k { margin: 0 0 4px; font-size: 11px; font-weight: 900; letter-spacing: 2px; text-transform: uppercase; }
+.hm-biglietto .hm-k { color: var(--acc); }
+.hm-biglietto h3 { margin: 0; font-size: 24px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+.hm-sub { margin: 4px 0 0; font-size: 13px; font-weight: 700; }
+.hm-vai { display: flex; flex-direction: column; justify-content: center; align-items: center; background: #000; color: #fff; text-decoration: none; font-weight: 900; font-size: 15px; gap: 2px; }
+.hm-vai b { font-size: 28px; line-height: 1; }
+.hm-biglietto::before, .hm-biglietto::after { content: ""; position: absolute; right: 83px; width: 18px; height: 9px; background: var(--acc); }
+.hm-biglietto::before { top: 0; border-radius: 0 0 9px 9px; }
+.hm-biglietto::after { bottom: 0; border-radius: 9px 9px 0 0; }
+.hm-oggi { display: inline-block; margin-top: 8px; padding: 6px 0; font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #000; text-underline-offset: 3px; }
+
+/* mappa */
+.hm-mappa { position: relative; margin-top: 18px; }
+.hm-linee { position: absolute; left: 0; top: 0; overflow: visible; }
+.hm-ferm { position: absolute; }
+.hm-ferm .hm-k { color: #000; }
+.hm-ferm h3 { margin: 0 0 4px; font-size: 22px; font-weight: 900; letter-spacing: -.8px; line-height: 1; }
+.hm-ferm p { margin: 0; font-size: 14px; line-height: 1.38; }
+.hm-ferm p.hm-k { margin: 0 0 4px; font-size: 11px; line-height: normal; }
+.hm-mano { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+.hm-g { display: flex; gap: 1px; }
+.hm-mano .tess { width: 19px; }
+.hm-tag { position: absolute; background: #000; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 6px; white-space: nowrap; }
+.hm-carta { position: absolute; background: #fff; color: #000; border: 3px solid #000; }
+.hm-carta-t { padding: 10px 12px; }
+.hm-carta .hm-k { color: var(--acc); }
+.hm-carta h3 { margin: 0; font-size: 28px; font-weight: 900; letter-spacing: -1.3px; line-height: 1; display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.hm-carta h3 i { font-style: normal; font-family: var(--han); color: var(--acc); font-size: 20px; letter-spacing: 0; }
+.hm-num { display: flex; margin: 8px 0; border: 2px solid #000; }
+.hm-num span { flex: 1; padding: 4px 6px; font-size: 11px; font-weight: 700; line-height: 1.15; }
+.hm-num span + span { border-left: 2px solid #000; }
+.hm-num b { display: block; font-size: 22px; font-weight: 900; letter-spacing: -1px; }
+.hm-carta p { margin: 0; font-size: 13px; line-height: 1.36; }
+.hm-carta p.hm-k { margin: 0 0 4px; font-size: 11px; line-height: normal; }
+.hm-entra { display: flex; justify-content: space-between; align-items: center; width: 100%; border: 0; border-top: 3px solid #000; border-radius: 0; background: #fff; color: #000; font: inherit; font-weight: 900; font-size: 16px; padding: 10px 12px; cursor: pointer; min-height: 44px; }
+.hm-carta.hk .hm-entra, .hm-carta.mia .hm-entra { background: #000; color: #fff; }
+.hm-tua { display: inline-block; margin-left: 6px; background: var(--acc); color: #fff; padding: 1px 5px; }
+.hm-carta.mia .hm-k { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; }
+
+/* il go */
+.hm-mappa > .hm-go { position: absolute; margin: 0; }
+.hm-go { margin: 0 16px; background: #000; color: #fff; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 16px 14px 18px; }
+.hm-pietre { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; align-content: start; }
+.hm-pietre i { display: block; aspect-ratio: 1; border-radius: 50%; background: #fff; }
+.hm-pietre i.n { background: #000; border: 2px solid #fff; }
+.hm-go h2 { margin: 0 0 6px; font-size: 26px; font-weight: 900; letter-spacing: -1px; line-height: 1; }
+.hm-go h2 em { font-style: normal; color: var(--acc); }
+.hm-go p { margin: 0; font-size: 14px; line-height: 1.4; }
+
+/* password */
+.hm-piede { padding: 18px 16px 24px; font-size: 13px; line-height: 1.4; }
+.hm-piede p { margin: 0 0 8px; }
+.hm-pw summary { display: inline-block; padding: 8px 0; color: #fff; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; list-style: none; }
+.hm-pw summary::-webkit-details-marker { display: none; }
+.hm-pw-box { background: #fff; color: #000; border: 3px solid #000; padding: 12px 14px; margin-top: 6px; max-width: 520px; }
+.hm-pw-box p { font-size: 14px; }
+
+@media (min-width: 1024px) {
+  body.home[data-divisa] .app { grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  body.home[data-divisa] .testata { grid-column: 1; grid-row: 1; padding: 14px 40px; }
+  body.home-nuova[data-divisa] .testata { grid-column: 1 / -1; }
+  body.home[data-divisa] #main { grid-column: 1 / -1; grid-row: 2; }
+  /* chi ha già scelto: il menu corre in testata, a destra del marchio */
+  body.home[data-divisa] .barra { grid-column: 2; grid-row: 1; flex-direction: row; align-items: stretch; justify-content: flex-end; background: #000; padding: 0 28px 0 0; overflow: visible; }
+  body.home[data-divisa] .barra a, body.home[data-divisa] .barra a.sec, body.home[data-divisa] .barra a.lato { display: flex; align-items: center; padding: 0 11px; font-size: 12px; font-weight: 900; letter-spacing: 1px; text-transform: uppercase; color: #fff; border: 0; }
+  body.home[data-divisa] .barra a.sec { color: #c8c8c8; }
+  body.home[data-divisa] .barra a:not(.sec) + a.sec { margin-top: 0 !important; padding-top: 0 !important; }
+  body.home[data-divisa] .barra a:not(.sec) + a.sec { margin-left: 8px; }
+  body.home[data-divisa] .barra svg { display: none; }
+  body.home-nuova[data-divisa] .barra { display: none; }
+  body.home[data-divisa] .t-han { font-size: 28px; }
+  body.home:not(.home-nuova)[data-divisa] .t-han { display: none; }
+  #toasts { left: 0; }
+
+  .hm-testa { display: grid; grid-template-columns: minmax(0, 1fr) clamp(360px, 30.5vw, 520px); gap: 40px; align-items: end; padding: 0 40px; }
+  body.home-nuova .hm-testa { grid-template-columns: minmax(0, 1fr); }
+  .hm-apertura { padding: 34px 0 0; max-width: 1000px; }
+  .hm-apertura h1 { font-size: clamp(54px, 5.84vw, 100px); letter-spacing: -.048em; }
+  .hm-apertura p { font-size: 18px; }
+  .hm-biglietto { margin: 0 0 6px; grid-template-columns: minmax(0, 1fr) 120px; }
+  .hm-biglietto::before, .hm-biglietto::after { right: 111px; }
+  .hm-biglietto h3 { font-size: 30px; }
+  .hm-mappa { margin-top: 30px; }
+  .hm-ferm h3 { font-size: 24px; }
+  .hm-mano .tess { width: 22px; }
+  .hm-piede { padding: 20px 40px 30px; display: flex; flex-wrap: wrap; gap: 0 30px; align-items: baseline; }
+  .hm-piede p { margin: 0; }
+  .hm-pw[open] { flex-basis: 100%; }
 }
