@@ -952,6 +952,13 @@ body.home .view-home { background: var(--acc); }
 .hm-tua { display: inline-block; margin-left: 6px; background: var(--acc); color: #fff; padding: 1px 5px; }
 .hm-carta.mia .hm-k { display: flex; align-items: center; flex-wrap: wrap; row-gap: 4px; }
 
+/* le tappe 4-8, in colonne da sole; "Sei qui" dentro la tappa */
+.hm-dopo { position: absolute; display: grid; gap: 20px 16px; }
+.hm-dopo .hm-ferm { position: static; }
+.hm-nl { display: block; margin-top: 3px; font-size: 12px; font-weight: 700; letter-spacing: 0; text-transform: none; }
+.hm-quit { display: inline-block; margin: 0 0 6px; background: #000; color: #fff; font-size: 11px; font-weight: 900; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 6px; }
+.hm-carta p.hm-tempo { margin: 0 0 8px; font-size: 13px; line-height: 1.3; }
+
 /* il go */
 .hm-mappa > .hm-go { position: absolute; margin: 0; }
 .hm-go { margin: 0 16px; background: #000; color: #fff; display: grid; grid-template-columns: 52px minmax(0, 1fr); gap: 14px; padding: 16px 14px 18px; }
@@ -997,8 +1004,15 @@ body.home .view-home { background: var(--acc); }
   .hm-biglietto h3 { font-size: 30px; }
   .hm-mappa { margin-top: 30px; }
   .hm-ferm h3 { font-size: 24px; }
-  .hm-mano .tess { width: 22px; }
+  .hm-mano .tess { width: 16px; }
+  .hm-dopo .hm-ferm h3, .hm-ferm h3 { font-size: 20px; }
   .hm-piede { padding: 20px 40px 30px; display: flex; flex-wrap: wrap; gap: 0 30px; align-items: baseline; }
   .hm-piede p { margin: 0; }
   .hm-pw[open] { flex-basis: 100%; }
+}
+
+@media (min-width: 1280px) {
+  .hm-mano .tess { width: 22px; }
+  .hm-ferm h3 { font-size: 24px; }
+  .hm-dopo .hm-ferm h3 { font-size: 18px; }
 }

@@ -1,7 +1,7 @@
 // Service worker: l'app funziona anche senza internet.
 // Con la rete chiede sempre prima i file nuovi; la copia salvata serve solo offline.
 // A ogni pubblicazione cambia VERSION.
-const VERSION = 'majiang-2026-12-21-1';
+const VERSION = 'majiang-2026-12-21-2';
 const CORE = [
   './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/gioco.css',
   'js/config.js', 'js/util.js', 'js/tessere.js', 'js/mano.js', 'js/tavolo.js', 'js/disegni-tessere.js', 'js/ui-tessere.js',

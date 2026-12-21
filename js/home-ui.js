@@ -1,26 +1,51 @@
-// ===== Home: la mappa delle tre strade =====
-// Pagina d'ingresso. Un tronco comune (le tessere in una sera, poi si gioca senza aiuti) che al bivio si divide in tre strade:
-// ogni strada è lunga quanto le sue combinazioni (≈20, ≈40, 81) e ha una tacca per ognuna; al capolinea la carta del regolamento.
-// Chi ha già scelto vede il biglietto "Riprendi" e "Sei qui · lezione N" sulla sua strada (letti da LEZ e Store).
+// ===== Home: la mappa del corso, tappa per tappa =====
+// Pagina d'ingresso. Il corso ha 8 tappe (le 8 parti, uguali nei tre regolamenti; nomi e numero di lezioni si leggono dai dati veri, via LEZ).
+// Le prime tre tappe sono il tronco comune; al bivio la strada si divide in tre (Hong Kong, riichi, cinese) per le tappe 4-8:
+// una tacca per lezione, un quadratino numerato dove comincia ogni tappa, e al capolinea la carta del regolamento.
+// Chi ha già scelto vede il biglietto "Riprendi" e "Sei qui" sulla tappa in cui si trova la sua prossima lezione (letta da LEZ e Store).
 // La mappa è un disegno calcolato in JavaScript (SVG + riquadri posizionati) e si ridisegna quando cambia la larghezza:
 // sul telefono (e fino a 1023 px) scende in verticale, dal computer corre da sinistra a destra.
-// Testi e numeri delle strade: js/config.js (REGOLE[id].home).
+// Testi e numeri delle strade: js/config.js (REGOLE[id].home). Tempi: calcolati dal numero vero di lezioni (una al giorno).
 const vistaHome = (function () {
   const ROSSO = '#d4001a';
   const STILE = { hk: 'bianca', riichi: 'nera', mcr: 'binari' };
-  const FERMATE = [
-    { k: 'Stasera', h: 'Le tessere e lo scopo', p: 'Chiudere la mano con quattro gruppi da tre e una coppia, come a scala 40.', mano: true },
-    { k: 'Dopo 2-3 partite', h: 'Si gioca senza aiuti', p: 'Le regole sono le stesse nei tre regolamenti.' },
-    { k: 'Qui si sceglie', h: 'Il tempo va nei punti', p: 'Ogni tacca è una combinazione da imparare: più la strada è lunga, più c\'è da studiare.' },
+  const TRONCO = 3;   // le prime tre tappe sono uguali per tutti
+  // che cosa si sa fare alla fine di ogni tappa (il nome e il numero di lezioni vengono dai dati del corso)
+  const SAI = [
+    'Riconosci tutte le tessere, sai com\'è fatta una mano che vince e dici quale tessera le manca.',
+    'Prepari il tavolo col set vero: muro, dadi, posti. Sai chi comincia e come gira un turno.',
+    'Prendi gli scarti, fai i gruppi di quattro e dichiari la vittoria. Il minimo per vincere cambia da strada a strada.',
+    'Riconosci le combinazioni che danno punti, una per una, con una mano d\'esempio e una prova. Qui le strade sono diverse davvero.',
+    'Conti i punti di una mano e sai chi paga quanto, anche con le asticelle.',
+    'Scegli cosa scartare con un piano: quanti passi mancano, quali forme tenere, se chiamare o no.',
+    'Riconosci le tessere meno pericolose e sai quando lasciare la mano per non pagare.',
+    'Conosci il galateo e le parole del gioco, e hai seguito una mano vera dall\'inizio alla fine.',
   ];
-  const strade = () => ORDINE_HOME.map((id, i) => ({ id, n: i + 1, R: REGOLE[id], H: REGOLE[id].home }));
+  const rng = (a, b) => a === b ? String(a) : `${a}-${b}`;
+  const somma = a => a.reduce((x, y) => x + y, 0);
+  // una lezione al giorno: settimane = lezioni / 7, detto senza finta precisione
+  function tempo(tot) {
+    const w = tot / 7, r = Math.round(w), d = w - r;
+    return (Math.abs(d) < .12 ? 'circa ' : d > 0 ? 'poco più di ' : 'quasi ') + r + ' settimane';
+  }
+  // le 8 tappe: nome, lezioni per regolamento (nell'ordine di ORDINE_HOME), minimo e massimo
+  const tappe = () => SAI.map((sai, i) => {
+    const per = ORDINE_HOME.map(id => LEZ.parti(id)[i].lezioni.length);
+    return { np: i + 1, h: LEZ.parti(ORDINE_HOME[0])[i].titolo, sai, per, min: Math.min(...per), max: Math.max(...per) };
+  });
+  const strade = () => ORDINE_HOME.map((id, i) => {
+    const parti = LEZ.parti(id), cnt = parti.slice(TRONCO).map(p => p.lezioni.length);
+    return { id, n: i + 1, R: REGOLE[id], H: REGOLE[id].home, cnt, tot: somma(cnt), tutte: somma(parti.map(p => p.lezioni.length)), tronco: somma(parti.slice(0, TRONCO).map(p => p.lezioni.length)) };
+  });
 
   // ---------- dati di chi ha già scelto ----------
   function statoUtente() {
     const reg = Store.data.regola;
     if (!reg || !REGOLE[reg]) return null;
-    const perc = LEZ.percorso(reg), prossima = LEZ.prossima(reg), fatte = LEZ.fatte(reg);
-    return { reg, tot: perc.length, prossima, fatte, n: prossima ? prossima.n : perc.length, finito: !prossima, strada: ORDINE_HOME.indexOf(reg) + 1 };
+    const perc = LEZ.percorso(reg), prossima = LEZ.prossima(reg), fatte = LEZ.fatte(reg), parti = LEZ.parti(reg);
+    const np = prossima ? prossima.parte.np : parti.length;
+    return { reg, tot: perc.length, prossima, fatte, n: prossima ? prossima.n : perc.length, finito: !prossima, strada: ORDINE_HOME.indexOf(reg) + 1,
+      np, tappa: parti[np - 1].titolo, tronco: somma(parti.slice(0, TRONCO).map(p => p.lezioni.length)) };
   }
   // dove portano i bottoni: la prossima lezione di quel regolamento (la prima, per chi comincia); a corso finito, Oggi
   function destinazione(id) { const p = LEZ.prossima(id); return p ? 'lezioni/' + p.n : 'oggi'; }
@@ -36,13 +61,17 @@ const vistaHome = (function () {
       h('div', { class: 'hm-biglietto-c' },
         h('p', { class: 'hm-k' }, `Riprendi · strada ${U.strada} · ${R.nome}`),
         h('h3', {}, U.prossima ? U.prossima.titolo : 'Percorso finito'),
-        h('p', { class: 'hm-sub' }, U.prossima ? `Lezione ${U.n} di ${U.tot}` : `${U.tot} lezioni su ${U.tot}`),
+        h('p', { class: 'hm-sub' }, U.prossima ? `Lezione ${U.n} di ${U.tot} · tappa ${U.np}, ${U.tappa}` : `${U.tot} lezioni su ${U.tot}`),
         h('a', { class: 'hm-oggi', href: '#oggi' }, 'Esercizi di oggi →')),
       h('a', { class: 'hm-vai', href: '#' + destinazione(U.reg) }, h('b', { 'aria-hidden': 'true' }, '→'), 'Continua'));
   }
-  function fermata(F) {
-    const d = h('div', { class: 'hm-ferm' }, h('p', { class: 'hm-k' }, F.k), h('h3', {}, F.h), h('p', {}, F.p));
-    if (F.mano) d.append(h('div', { class: 'hm-mano', 'aria-hidden': 'true' }, ['234m', '777p', '567s', '777z', '11z'].map(g => h('div', { class: 'hm-g' }, MJ.ui.analizza(g).map(c => MJ.ui.tessera(c))))));
+  const testoQui = U => U.finito ? 'Sei qui · percorso finito' : `Sei qui · tappa ${U.np} · lezione ${U.n}`;
+  // una tappa: etichetta con il numero e le lezioni, nome, che cosa si sa fare alla fine
+  function fermata(T, U) {
+    const d = h('div', { class: 'hm-ferm' + (U && U.np === T.np ? ' qui' : '') },
+      U && U.np === T.np ? h('span', { class: 'hm-quit' }, U.finito ? 'Sei qui · finito' : `Sei qui · lezione ${U.n}`) : null,
+      h('p', { class: 'hm-k' }, `Tappa ${T.np}`, h('span', { class: 'hm-nl' }, `${rng(T.min, T.max)} lezioni`)), h('h3', {}, T.h), h('p', {}, T.sai));
+    if (T.np === 1) d.append(h('div', { class: 'hm-mano', 'aria-hidden': 'true' }, ['234m', '777p', '567s', '777z', '11z'].map(g => h('div', { class: 'hm-g' }, MJ.ui.analizza(g).map(c => MJ.ui.tessera(c))))));
     return d;
   }
   function carta(S, U) {
@@ -52,14 +81,15 @@ const vistaHome = (function () {
         h('p', { class: 'hm-k' }, S.H.kicker, mia ? h('span', { class: 'hm-tua' }, 'la tua') : null),
         h('h3', {}, S.R.nome, h('i', { 'aria-hidden': 'true' }, S.R.han)),
         h('div', { class: 'hm-num' }, h('span', {}, h('b', {}, S.H.combT), 'combinazioni'), h('span', {}, h('b', {}, S.H.soglia), 'per vincere')),
+        h('p', { class: 'hm-tempo' }, h('b', {}, `${S.tutte} lezioni`), `, di cui ${S.cnt[0]} sulle combinazioni. Una al giorno: ${tempo(S.tutte)}.`),
         h('p', {}, S.H.testo)),
       h('button', { type: 'button', class: 'hm-entra', 'data-r': S.id, onclick: () => entra(S.id) }, mia ? 'Continua' : S.H.entra, h('span', { 'aria-hidden': 'true' }, '→')));
   }
   function bloccoGo() {
     return h('div', { class: 'hm-go' },
       h('div', { class: 'hm-pietre', 'aria-hidden': 'true' }, h('i', { class: 'n' }), h('i'), h('i'), h('i', { class: 'n' })),
-      h('div', {}, h('h2', {}, 'Non è il go. ', h('em', {}, 'Si vince presto.')),
-        h('p', {}, 'Nel go si perde per mesi contro chi è più bravo. Nel mahjong c\'è anche la fortuna delle tessere: una mano si può vincere già la prima settimana.')));
+      h('div', {}, h('h2', {}, 'Non è il go. ', h('em', {}, 'C\'è la fortuna.')),
+        h('p', {}, 'Nel go vince quasi sempre chi è più bravo. Nel mahjong conta anche la fortuna delle tessere: qualche mano si vince anche all\'inizio. Ma giocare bene chiede tempo e tante partite.')));
   }
   function piede() {
     if (!Sync.on) return null;
@@ -68,6 +98,12 @@ const vistaHome = (function () {
       h('p', {}, 'Hai già una password? Con la password i progressi passano dal computer al telefono.'),
       h('details', { class: 'hm-pw' }, h('summary', {}, 'Ho una password'),
         h('div', { class: 'hm-pw-box' }, loginForm(() => render()))));
+  }
+  // le tappe 4-8 (dopo il bivio), in un riquadro solo che si dispone da sé
+  function dopoBivio(T, U, colonne) {
+    const d = h('div', { class: 'hm-dopo' }, T.slice(TRONCO).map(t => fermata(t, U)));
+    if (colonne) d.style.gridTemplateColumns = colonne;
+    return d;
   }
 
   // ---------- disegno ----------
@@ -92,85 +128,90 @@ const vistaHome = (function () {
     if (stile === 'binari') { svg.append(s('path', { d, fill: 'none', stroke: '#000', 'stroke-width': 13 }), s('path', { d, fill: 'none', stroke: ROSSO, 'stroke-width': 7 })); }
     else svg.append(s('path', { d, fill: 'none', stroke: stile === 'bianca' ? '#fff' : '#000', 'stroke-width': 10 }));
   }
-  const stazione = (svg, x, y, l, cls) => { const r = s('rect', { x: x - l / 2, y: y - l / 2, width: l, height: l, fill: '#000', stroke: '#fff', 'stroke-width': 3 }); if (cls) r.setAttribute('class', cls); svg.append(r); return r; };
   const etichetta = (testo, x, y, cls) => pos(h('span', { class: 'hm-tag' + (cls ? ' ' + cls : '') }, testo), x, y);
 
-  // dove sta chi ha già scelto, lungo la sua strada (0..1): a metà della lezione in cui si trova
-  const frazione = U => U ? Math.max(0.02, Math.min(0.98, (U.finito ? U.tot : U.n - 0.5) / U.tot)) : 0;
-  const testoQui = U => U.finito ? 'Sei qui · percorso finito' : `Sei qui · lezione ${U.n}`;
+  // il quadratino numerato di una tappa; "qui" = la tappa in cui si trova chi ha già scelto (bianco, bordo nero spesso)
+  function numero(svg, x, y, n, l, qui) {
+    const r = l / 2 + (qui ? 3 : 0);
+    svg.append(s('rect', { x: x - r, y: y - r, width: 2 * r, height: 2 * r, fill: qui ? '#fff' : '#000', stroke: qui ? '#000' : '#fff', 'stroke-width': qui ? 4 : 3 }));
+    const t = s('text', { x, y: y + 4.5, 'text-anchor': 'middle', fill: qui ? '#000' : '#fff', 'font-size': 12, 'font-weight': 900 });
+    t.textContent = n; svg.append(t);
+  }
+  // i quadratini 4-8 lungo una strada: uno dove comincia ogni tappa
+  function tappeSullaStrada(svg, R, U, punto, l) {
+    let cum = 0;
+    R.cnt.forEach((c, k) => { const p = punto(cum); numero(svg, p[0], p[1], TRONCO + 1 + k, l, !!U && U.reg === R.id && U.np === TRONCO + 1 + k); cum += c; });
+  }
 
   // ---- telefono e tablet: la mappa scende ----
   function disegnaVerticale(M, W, U) {
     const svg = s('svg', { class: 'hm-linee', width: W, height: 10 });
     M.append(svg);
-    const X = { hk: 28, riichi: 54, mcr: 80 }, LX = 104, u = 10, S = strade();
+    const X = { hk: 28, riichi: 54, mcr: 80 }, LX = 104, S = strade(), T = tappe();
     let y = 6;
-    const tronco0 = y;
-    FERMATE.forEach((F, i) => {
-      const f = fermata(F), x = i === 2 ? LX : 60;
-      pos(f, x, y, W - x - 14); M.append(f);
-      if (i < 2) svg.append(s('rect', { class: 'staz', x: X.hk - 9, y: y + 1, width: 18, height: 18, fill: '#000', stroke: '#fff', 'stroke-width': 3 }));
+    const tronco0 = y, staz = [];
+    T.slice(0, TRONCO).forEach(t => {
+      const f = fermata(t, U);
+      pos(f, 60, y, W - 60 - 14); M.append(f);
+      staz.push([y + 10, t.np]);
       y += f.offsetHeight + 26;
     });
-    // il tronco: dalla prima fermata al bivio
-    const ultima = M.lastChild, bivio = ultima.offsetTop + 8;
-    filo(svg, { x1: X.hk, x2: X.hk, y1: tronco0 - 6, y2: bivio }, 'stroke:#fff;stroke-width:10');
-    const s0 = bivio + Math.max(70, ultima.offsetHeight + 24);
+    // il tronco: dalla prima tappa al bivio, e le tre strade che partono
+    const ultima = M.lastChild, bivio = ultima.offsetTop + ultima.offsetHeight + 18, s0 = bivio + 64;
+    filo(svg, { x1: X.hk, x2: X.hk, y1: tronco0 - 6, y2: s0 }, 'stroke:#fff;stroke-width:10');
     raccordo(svg, 'nera', X.hk, bivio, X.riichi, s0, true);
     raccordo(svg, 'binari', X.hk, bivio, X.mcr, s0, true);
-    filo(svg, { x1: X.hk, x2: X.hk, y1: bivio, y2: s0 }, 'stroke:#fff;stroke-width:10');
-    svg.append(...svg.querySelectorAll('.staz'));
-    let fine = 0;
-    const occupato = [];   // i riquadri già messi a destra delle strade: [alto, basso]
-    for (const R of S) {
-      const x = X[R.id], y2 = s0 + R.H.combinazioni * u;
-      strada(svg, STILE[R.id], x, s0, x, y2, R.H.combinazioni);
-      // la carta sta all'altezza del capolinea; se la carta di sopra è ancora lì, scende e il filo fa un gomito
-      const top = Math.max(y2 - 14, fine + 14), yc = top + 14;
-      svg.append(s('path', { d: `M${x} ${y2} H${LX - 10} V${yc} H${LX}`, fill: 'none', stroke: '#000', 'stroke-width': 3 }));
+    M.append(etichetta('Qui la strada si divide', LX, bivio + 14));
+    // le tappe 4-8, uguali nei tre regolamenti: a destra delle strade
+    const D = dopoBivio(T, U, '1fr');
+    pos(D, LX, s0 - 2, W - LX - 14); M.append(D);
+    // le strade sono alte quanto le tappe accanto (almeno 16 px per lezione); le carte stanno sotto tutto
+    const maxC = Math.max(...S.map(r => r.tot)), u = Math.max(16, Math.floor(D.offsetHeight / (maxC - 2)));
+    let fine = Math.max(s0 - 2 + D.offsetHeight, s0 + maxC * u + 50);
+    S.forEach((R, i) => {
+      const x = X[R.id], y2 = s0 + R.tot * u;
+      strada(svg, STILE[R.id], x, s0, x, y2, R.tot);
       capolinea(svg, x, y2);
+      // la carta sta sotto le tappe; il filo scende dal capolinea, si sposta a destra e arriva alla carta
+      const top = fine + 14, yc = top + 14, g = y2 + 12 + 12 * (2 - i);
+      svg.append(s('path', { d: `M${x} ${y2} V${g} H${LX - 10} V${yc} H${LX}`, fill: 'none', stroke: '#000', 'stroke-width': 3 }));
       const c = carta(R, U); pos(c, LX, top, W - LX - 12); M.append(c);
-      occupato.push([top - 4, top + c.offsetHeight + 4]);
       fine = top + c.offsetHeight;
-    }
-    // sei qui: il segno sulla strada e, se c'è posto accanto, l'etichetta
-    if (U) {
-      const R = S.find(r => r.id === U.reg), x = X[U.reg], yq = s0 + R.H.combinazioni * u * frazione(U);
-      stazione(svg, x, yq, 14);
-      if (!occupato.some(([a, b]) => yq + 10 > a && yq - 10 < b)) {
-        M.append(etichetta(testoQui(U), LX, yq - 10, 'hm-qui'));
-        filo(svg, { x1: x + 8, x2: LX, y1: yq, y2: yq }, 'stroke:#000;stroke-width:2;stroke-dasharray:3 3');
-      }
-    }
+    });
+    // i quadratini si disegnano per ultimi: i fili passano dietro
+    staz.forEach(([yy, n]) => numero(svg, X.hk, yy, n, 22, !!U && U.np === n));
+    for (const R of S) tappeSullaStrada(svg, R, U, c => [X[R.id], s0 + c * u], 20);
     svg.setAttribute('height', fine + 10);
     M.style.height = (fine + 28) + 'px';
     M.after(bloccoGo());
   }
 
   // ---- computer: la mappa corre verso destra ----
-  // Le misure sono quelle della bozza a 1440 px, in proporzione alla larghezza: il bivio a 0,417 W, l'inizio delle strade a 0,458 W,
-  // la strada più lunga (81 combinazioni) finisce a 51 px dal bordo, e le carte si dispongono da sinistra senza mai sovrapporsi.
+  // Il tronco (tappe 1-3) sta sopra la linea a sinistra, il bivio a 0,405 W, le strade cominciano a 0,48 W; sopra le strade le tappe 4-8
+  // (si dispongono in colonne da sole); la strada più lunga finisce a 51 px dal bordo; le carte stanno sotto i capolinea, da sinistra, senza mai sovrapporsi.
   function disegnaOrizzontale(M, W, U) {
     const svg = s('svg', { class: 'hm-linee', width: W, height: 10 });
     M.append(svg);
-    const S = strade(), Y = 200, F = Math.round(W * 0.417), s0 = Math.round(W * 0.4583), maxC = Math.max(...S.map(r => r.H.combinazioni));
+    const S = strade(), T = tappe(), s0 = Math.round(W * 0.48), F = Math.round(W * 0.405), maxC = Math.max(...S.map(r => r.tot));
     const u = (W - 51 - s0) / maxC;
+    // le tre tappe del tronco, sopra la linea
+    const xL = 40, gap = 16, w = Math.floor((s0 - 26 - xL - 2 * gap) / 3);
+    const ferme = T.slice(0, TRONCO).map((t, i) => { const f = fermata(t, U); pos(f, xL + i * (w + gap), 0, w); M.append(f); return f; });
+    const D = dopoBivio(T, U, W - 40 - s0 >= 660 ? 'repeat(5, minmax(0, 1fr))' : 'repeat(3, minmax(0, 1fr))');
+    pos(D, s0, 0, W - 40 - s0); M.append(D);
+    const Y = Math.max(...ferme.map(f => f.offsetHeight), D.offsetHeight) + 26 + 14;
     const YS = { hk: Y, riichi: Y + 56, mcr: Y + 112 };
-    // fermate del tronco, sopra la linea
-    const w1 = Math.round(W * 0.25), x2 = 40 + w1 + 30, w2 = 160, x3 = Math.max(F + 20, x2 + w2 + 14), w3 = Math.min(400, W - x3 - 40);
-    const posF = [[40, w1], [x2, w2], [x3, w3]];
-    FERMATE.forEach((Fm, i) => {
-      const f = fermata(Fm); pos(f, posF[i][0], 0, posF[i][1]); M.append(f);
-      f.style.top = (Y - 26 - f.offsetHeight) + 'px';
-      if (i < 2) { svg.append(s('rect', { class: 'staz', x: posF[i][0] - 4, y: Y - 9, width: 18, height: 18, fill: '#000', stroke: '#fff', 'stroke-width': 3 })); filo(svg, { x1: posF[i][0] + 5, x2: posF[i][0] + 5, y1: Y - 20, y2: Y - 8 }, 'stroke:#000;stroke-width:2'); }
-    });
+    ferme.forEach(f => { f.style.top = (Y - 26 - f.offsetHeight) + 'px'; });
+    D.style.top = (Y - 26 - D.offsetHeight) + 'px';
     filo(svg, { x1: 30, x2: s0, y1: Y, y2: Y }, 'stroke:#fff;stroke-width:10');
     raccordo(svg, 'nera', F, Y, s0, YS.riichi, false);
     raccordo(svg, 'binari', F, Y, s0, YS.mcr, false);
-    svg.append(...svg.querySelectorAll('.staz'));
     // le strade, e dove finiscono
     const fine = {};
-    for (const R of S) { fine[R.id] = s0 + R.H.combinazioni * u; strada(svg, STILE[R.id], s0, YS[R.id], fine[R.id], YS[R.id], R.H.combinazioni); }
+    for (const R of S) { fine[R.id] = s0 + R.tot * u; strada(svg, STILE[R.id], s0, YS[R.id], fine[R.id], YS[R.id], R.tot); }
+    // i quadratini numerati: 1-3 sul tronco (con un gambo che li lega alla tappa), 4-8 sulle strade
+    ferme.forEach((f, i) => filo(svg, { x1: xL + i * (w + gap) + 11, x2: xL + i * (w + gap) + 11, y1: Y - 26, y2: Y - 8 }, 'stroke:#000;stroke-width:2'));
+    M.append(etichetta('Qui la strada si divide', F - 220, Y + 16));
     // le carte, sotto i capolinea: da sinistra a destra, ognuna il più vicino possibile al suo capolinea senza toccare le altre
     const topC = YS.mcr + 70, grande = W >= 1280, larg = grande ? [300, 270, 240] : [270, 250, 230];
     const sx = [];
@@ -179,27 +220,30 @@ const vistaHome = (function () {
       const max = i === S.length - 1 ? W - 20 : sx[i + 1] - 20;
       if (sx[i] + larg[i] > max) sx[i] = max - larg[i];
     }
+    // il filo parte dal capolinea (spostato a sinistra se due strade finiscono vicine)
+    const wx = S.map(R => fine[R.id]);
+    for (let i = 0; i < S.length - 1; i++) if (Math.abs(wx[i] - wx[i + 1]) < 20) wx[i] -= 16;
     let fondo = 0;
     S.forEach((R, i) => {
       const c = carta(R, U); pos(c, sx[i], topC, larg[i]); M.append(c);
       fondo = Math.max(fondo, topC + c.offsetHeight);
       // il filo scende dal capolinea; se la carta non sta sotto, fa un gomito
-      const ax = Math.max(sx[i] + 14, Math.min(fine[R.id], sx[i] + larg[i] - 14)), lv = topC - 14 - 10 * (2 - i);
-      const d = ax === fine[R.id] ? `M${ax} ${YS[R.id]} V${topC}` : `M${fine[R.id]} ${YS[R.id]} V${lv} H${ax} V${topC}`;
+      const ax = Math.max(sx[i] + 14, Math.min(wx[i], sx[i] + larg[i] - 14)), lv = topC - 14 - 10 * (2 - i);
+      const d = ax === wx[i] ? `M${ax} ${YS[R.id]} V${topC}` : `M${wx[i]} ${YS[R.id]} V${lv} H${ax} V${topC}`;
       svg.append(s('path', { d, fill: 'none', stroke: '#000', 'stroke-width': 3 }));
     });
     for (const R of S) capolinea(svg, fine[R.id], YS[R.id]);
-    // il nome di ogni strada all'inizio dei binari, e "sei qui" sulla strada di chi ha già scelto
-    const qui = U ? { x: s0 + S.find(r => r.id === U.reg).H.combinazioni * u * frazione(U), id: U.reg } : null;
+    // i quadratini si disegnano per ultimi: i fili passano dietro
+    ferme.forEach((f, i) => numero(svg, xL + i * (w + gap) + 11, Y, i + 1, 22, !!U && U.np === i + 1));
+    for (const R of S) tappeSullaStrada(svg, R, U, c => [s0 + c * u, YS[R.id]], 22);
+    // il nome di ogni strada all'inizio dei binari, e "Sei qui" sotto il quadratino della tappa di chi ha già scelto
+    let xq = null;
+    if (U && U.np > TRONCO) { const R = S.find(r => r.id === U.reg); xq = s0 + somma(R.cnt.slice(0, U.np - TRONCO - 1)) * u; }
     for (const R of S) {
-      const nome = etichetta(`${R.n} · ${R.R.nome}`, s0 - 6, YS[R.id] + 12);
-      if (qui && qui.id === R.id && qui.x - 8 < s0 + 120) continue;   // lo spazio serve a "Sei qui"
-      M.append(nome);
+      if (U && xq !== null && U.reg === R.id && xq - 11 < s0 + 150) continue;   // lo spazio serve a "Sei qui"
+      M.append(etichetta(`${R.n} · ${R.R.nome}`, s0 - 6, YS[R.id] + 16));
     }
-    if (qui) {
-      stazione(svg, qui.x, YS[qui.id], 14);
-      M.append(etichetta(testoQui(U), qui.x - 8, YS[qui.id] + 12, 'hm-qui'));
-    }
+    if (xq !== null) M.append(etichetta(testoQui(U), xq - 11, YS[U.reg] + 16, 'hm-qui'));
     // il go: a sinistra, sotto la mappa, se c'è posto; altrimenti sotto le carte
     const g = bloccoGo(), gw = Math.min(480, sx[0] - 40 - 24);
     if (gw >= 300) { pos(g, 40, topC, gw); M.append(g); fondo = Math.max(fondo, topC + g.offsetHeight); }
@@ -222,12 +266,18 @@ const vistaHome = (function () {
     timer = setTimeout(() => { if (attuale && attuale.isConnected) disegna(attuale); }, 120);
   });
 
+  // il tempo detto in testa alla pagina: dal regolamento più corto al più lungo
+  function tempoTutti() {
+    const t = strade().map(r => r.tutte), a = Math.round(Math.min(...t) / 7), b = Math.round(Math.max(...t) / 7);
+    return a === b ? `circa ${a} settimane` : `da ${a} a ${b} settimane`;
+  }
+
   return function vistaHome(view) {
     const U = statoUtente();
     const testa = h('div', { class: 'hm-testa' },
       h('div', { class: 'hm-apertura' },
-        h('h1', {}, 'Una sera per le tessere. ', h('em', {}, 'Poi si sceglie la strada.')),
-        h('p', {}, 'Le regole del mahjong si imparano in fretta. Quello che chiede tempo sono le combinazioni e i punti, e lì i tre regolamenti sono tre strade di lunghezza diversa.')),
+        h('h1', {}, 'Otto tappe. ', h('em', {}, 'Una alla volta.')),
+        h('p', {}, `Il corso ha otto tappe, uguali nei tre regolamenti. Le prime tre sono quasi le stesse per tutti; poi la strada si divide, perché cambiano le combinazioni e i punti. A una lezione al giorno ci vogliono ${tempoTutti()}. Poi, per giocare bene, serve giocare.`)),
       U ? biglietto(U) : null);
     view.append(h('div', { class: 'hm' }, testa, h('div', { class: 'hm-mappa', id: 'hm-mappa' }), piede()));
     attuale = view;

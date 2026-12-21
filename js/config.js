@@ -15,7 +15,7 @@ const REGOLE = {
     scheda: 'Tessere: 34 tipi, senza fiori e stagioni. Si punta a una mano chiusa e si dichiara «riichi».',
     // la home: la strada di questo regolamento (combinazioni = quante tacche, combT = come si scrive)
     home: { combinazioni: 40, combT: '≈40', soglia: '1 yaku', kicker: 'Strada 2', entra: 'Entra',
-      testo: 'Regole chiare. All\'inizio bastano 5 o 6 combinazioni; i punti li conta il contapunti. Dal set si tolgono fiori e stagioni.' },
+      testo: 'Il doppio delle combinazioni di Hong Kong e qualche regola in più (riichi, furiten, dora). I punti li conta il contapunti. Dal set si tolgono fiori e stagioni.' },
   },
   hk: {
     id: 'hk', divisa: 'hk', nome: 'Hong Kong', paese: 'Cantonese', han: '香港', hanInsegna: '麻將館',
@@ -23,7 +23,7 @@ const REGOLE = {
     breve: 'Il mahjong di Hong Kong: veloce, con fiori e stagioni, si contano i faan.',
     scheda: 'Tessere: 144 con fiori e stagioni. Servono almeno 3 faan per vincere.',
     home: { combinazioni: 20, combT: '≈20', soglia: '3 faan', kicker: 'Strada 1 · consigliata', entra: 'Parti da qui',
-      testo: 'Punti veloci, le combinazioni che escono sono poche. Si gioca con fiori e stagioni: il set della valigetta va bene così.' },
+      testo: 'Meno combinazioni da studiare: è la strada più corta. Si gioca con fiori e stagioni, come nel set della valigetta.' },
   },
   mcr: {
     id: 'mcr', divisa: 'cinese', nome: 'Cinese', paese: 'Ufficiale', han: '國標', hanInsegna: '麻將',
@@ -31,7 +31,7 @@ const REGOLE = {
     breve: 'Il mahjong cinese ufficiale (MCR): 81 combinazioni, almeno 8 punti per vincere.',
     scheda: 'Tessere: 144 con fiori e stagioni. Si vince con almeno 8 punti di combinazioni.',
     home: { combinazioni: 81, combT: '81', soglia: '8 punti', kicker: 'Strada 3 · per ultima', entra: 'Entra',
-      testo: 'Il regolamento dei tornei: una mano qualsiasi non basta, per chiudere servono 8 punti di combinazioni.' },
+      testo: 'Il regolamento dei tornei: 81 combinazioni da riconoscere e almeno 8 punti per chiudere. È la strada più lunga, meglio per ultima.' },
   },
 };
 const ORDINE_REGOLE = ['riichi', 'hk', 'mcr'];
