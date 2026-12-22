@@ -150,7 +150,7 @@ function disegnaOggi(host, dopo) {
   const el = MJ.comp.prova(E, { reg, avanti: st.pos + 1 >= st.ids.length ? 'Finito' : 'Avanti', onFine: info => {
     st.esiti.push(info.punti); st.pos++;
     OGGI.ricorda(reg, E.id);
-    Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
+    Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : [], reg);
     if (E.rec) CAT.segna(reg, E.id, info.punti, E.rec);
     if (info.punti) Store.addPerle(info.punti); else Store.save();
     disegnaOggi(host, dopo); if (dopo) dopo();
@@ -177,7 +177,7 @@ function disegnaExtra(host, st, dopo) {
   if (!E) { ex.pos++; Store.save(); return disegnaOggi(host, dopo); }
   const el = MJ.comp.prova(E, { reg, avanti: ex.pos + 1 >= ex.ids.length ? 'Finito' : 'Avanti', onFine: info => {
     ex.pos++; OGGI.ricorda(reg, E.id);
-    Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : []);
+    Store.registraEsercizio(info.punti, E.tipo === 'riconosci' ? [E.tessera] : [], reg);
     if (E.rec) CAT.segna(reg, E.id, info.punti, E.rec);
     Store.save(); disegnaOggi(host, dopo); suInizio();
   } });
@@ -219,7 +219,7 @@ function disegnaRiconosci(host, indietro) {
     const c = scelte[i], opz = MJ.tavolo.mescola([c].concat(distrattori(c, tutte, rnd, 3)), rnd);
     const passo = { tipo: 'riconosci', domanda: 'Che tessera è?', tessera: c, opzioni: opz, risposta: c, spiegazione: '' };
     const el = MJ.comp.prova(passo, { reg, avanti: i + 1 >= scelte.length ? 'Finito' : 'Avanti', onFine: info => {
-      Store.registraEsercizio(info.punti, [c]); if (info.ok) ok++; i++; avanti(); suInizio();
+      Store.registraEsercizio(info.punti, [c], reg); if (info.ok) ok++; i++; avanti(); suInizio();
     } });
     host.append(blocco('RICONOSCI', tag('Riconosci le tessere', `${i + 1} / ${scelte.length}`), el, h('div', { class: 'azioni' }, btn('Esci', indietro, 'alt piccolo'))));
   }
@@ -275,7 +275,7 @@ function disegnaManca(host, indietro) {
     const pool = MJ.tavolo.mescola(prese.concat(sbagliate), rnd);
     const passo = { tipo: 'tocca', domanda: 'Hai la mano pronta: quale tessera ti fa vincere?', tessere: pool.join(' '), risposta: giuste, spiegazione: `Ti fanno vincere: ${giuste.map(MJ.ui.nome).join(', ')}.` };
     const el = MJ.comp.prova(passo, { reg, avanti: i + 1 >= GIRO_MANCA ? 'Finito' : 'Avanti', onFine: info => {
-      Store.registraEsercizio(info.punti, info.ok ? giuste : []); if (info.ok) ok++; i++; avanti(); suInizio();
+      Store.registraEsercizio(info.punti, info.ok ? giuste : [], reg); if (info.ok) ok++; i++; avanti(); suInizio();
     } });
     const mano = MJ.comp.vediMano(q.mano);
     el.querySelector('.domanda').after(mano);

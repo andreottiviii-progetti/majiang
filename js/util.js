@@ -40,6 +40,12 @@ function weekLabel(ws) { const a = keyDate(ws), b = keyDate(addDays(ws, 6)); ret
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
+// Chiama `fai` appena `occupato()` è falso (subito, se lo è già): serve per non ricaricare l'app a metà di una prova
+function appenaLibero(occupato, fai, ogni) {
+  if (!occupato()) { fai(); return; }
+  const t = setInterval(() => { if (!occupato()) { clearInterval(t); fai(); } }, ogni || 2000);
+}
+
 // Torna in cima: sul telefono scorre la pagina, sul computer scorre solo l'area #main (la barra laterale resta ferma)
 function suInizio() { window.scrollTo(0, 0); const m = document.getElementById('main'); if (m) m.scrollTop = 0; }
 

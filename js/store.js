@@ -24,6 +24,17 @@ const DEFAULT_DATA = () => ({
   seen: {},
 });
 
+// copia `src` dentro `dst`, oggetto per oggetto (vedi Store.adotta)
+function riversa(dst, src) {
+  const oggetto = v => !!v && typeof v === 'object' && !Array.isArray(v);
+  for (const k of Object.keys(dst)) if (!(k in src)) delete dst[k];
+  for (const k in src) {
+    if (oggetto(dst[k]) && oggetto(src[k])) riversa(dst[k], src[k]);
+    else if (Array.isArray(dst[k]) && Array.isArray(src[k])) dst[k].splice(0, dst[k].length, ...src[k]);
+    else dst[k] = src[k];
+  }
+}
+
 const Store = {
   data: DEFAULT_DATA(),
   device: null,
@@ -32,9 +43,13 @@ const Store = {
     this.fix();
     try { this.device = localStorage.getItem(STORE_KEY + '-dispositivo'); if (!this.device) { this.device = 'd' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); localStorage.setItem(STORE_KEY + '-dispositivo', this.device); } } catch (e) { this.device = 'd0'; }
   },
+  // Mette nei dati il contenuto di `nuovo` senza cambiare gli oggetti: le schermate aperte ne tengono un riferimento
+  // (la lezione la sua unità, Impostazioni i dati, Gioca le sue scelte) e devono continuare a scrivere nei dati veri,
+  // anche se nel frattempo è arrivato un aggiornamento da un altro dispositivo.
+  adotta(nuovo) { riversa(this.data, JSON.parse(JSON.stringify(nuovo))); return this.data; },
   // completa i dati con i campi che mancano (dopo un caricamento da file o dall'online)
-  fix() {
-    const d = this.data, base = DEFAULT_DATA();
+  fix(dati) {
+    const d = dati || this.data, base = DEFAULT_DATA();
     d.reg = d.reg || {};
     for (const r of ORDINE_REGOLE) d.reg[r] = Object.assign(DATI_REGOLA(), d.reg[r] || {});
     for (const k of ['days', 'dev', 'seen']) d[k] = d[k] || base[k];
@@ -49,6 +64,18 @@ const Store = {
   // i dati del regolamento attuale (o di quello chiesto)
   r(id) { return this.data.reg[id || this.data.regola || 'riichi']; },
   unita(id, reg) { const R = this.r(reg); if (!R.unita[id]) R.unita[id] = { lezione: false, ok: 0, provati: 0 }; return R.unita[id]; },
+
+  // "Azzera tutto". Con l'account dentro non si azzera da qui: il file online si svuoterebbe e al giro dopo
+  // tornerebbe tutto. Si passa da Sync.esci, che prima salva, poi esce e poi chiama questa.
+  azzera() {
+    if (typeof Sync !== 'undefined' && Sync.logged) return false;
+    const qr = this.data.seen && this.data.seen.qr;   // chi è arrivato dal biglietto ritrova "Ho una password"
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { }
+    this.adotta(DEFAULT_DATA());
+    if (qr) this.data.seen.qr = true;
+    this.save(true);
+    return true;
+  },
 
   // --- perle ---
   perleOn(k, days) { return (days || this.data.days)[k] || 0; },
@@ -78,9 +105,9 @@ const Store = {
   },
 
   // --- esercizi ---
-  // esito: 2 = ottimo, 1 = va bene, 0 = sbagliato
-  registraEsercizio(esito, tessere) {
-    const R = this.r();
+  // esito: 2 = ottimo, 1 = va bene, 0 = sbagliato; reg = il regolamento della prova (se manca, quello di adesso)
+  registraEsercizio(esito, tessere, reg) {
+    const R = this.r(reg);
     R.esercizi.fatti++; if (esito > 0) R.esercizi.giusti++;
     for (const t of tessere || []) if (esito > 0) R.note[t] = (R.note[t] || 0) + 1;
     this.save();

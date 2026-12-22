@@ -23,7 +23,7 @@ const REGOLE = {
     breve: 'Il mahjong di Hong Kong: veloce, con fiori e stagioni, si contano i faan.',
     scheda: 'Tessere: 144 con fiori e stagioni. Servono almeno 3 faan per vincere.',
     home: { combinazioni: 20, combT: '≈20', soglia: '3 faan', kicker: 'Strada 1 · consigliata', entra: 'Parti da qui',
-      testo: 'Meno combinazioni da studiare: è la strada più corta. Si gioca con fiori e stagioni, come nel set della valigetta.' },
+      testo: 'Meno combinazioni da studiare: è il più veloce da imparare. Si gioca con fiori e stagioni, come nel set della valigetta.' },
   },
   mcr: {
     id: 'mcr', divisa: 'cinese', nome: 'Cinese', paese: 'Ufficiale', han: '國標', hanInsegna: '麻將',
@@ -31,11 +31,13 @@ const REGOLE = {
     breve: 'Il mahjong cinese ufficiale (MCR): 81 combinazioni, almeno 8 punti per vincere.',
     scheda: 'Tessere: 144 con fiori e stagioni. Si vince con almeno 8 punti di combinazioni.',
     home: { combinazioni: 81, combT: '81', soglia: '8 punti', kicker: 'Strada 3 · per ultima', entra: 'Entra',
-      testo: 'Il regolamento dei tornei: 81 combinazioni da riconoscere e almeno 8 punti per chiudere. È la strada più lunga, meglio per ultima.' },
+      testo: 'Il regolamento dei tornei: 81 combinazioni da riconoscere e almeno 8 punti per chiudere. È il più lungo da imparare: meglio per ultimo.' },
   },
 };
 const ORDINE_REGOLE = ['riichi', 'hk', 'mcr'];
 // L'ordine delle tre strade nella home (quello consigliato per imparare)
 const ORDINE_HOME = ['hk', 'riichi', 'mcr'];
-// La divisa della home e delle schermate comuni
+// La divisa delle schermate comuni
 const DIVISA_COMUNE = 'cinese';
+// La divisa della home (il mobiletto a cassetti): la sala da gioco, come il riichi
+const DIVISA_HOME = 'riichi';

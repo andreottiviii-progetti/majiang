@@ -2,6 +2,7 @@
 const VISTE = {
   home: vistaHome, oggi: vistaOggi, lezioni: vistaLezioni, gioca: vistaGioca, contapunti: vistaContapunti,
   sfida: vistaSfida, progressi: vistaProgressi, impostazioni: vistaImpostazioni, catalogo: vistaCatalogo, prontuario: vistaProntuario,
+  benvenuto: vistaBenvenuto,   // fuori dal menu: ci si arriva dal codice sul biglietto
 };
 // la voce Prontuario c'è solo nella barra laterale del computer: sul telefono si apre da Lezioni
 const NAV = [['oggi', 'Oggi', 'i-oggi'], ['lezioni', 'Lezioni', 'i-lezioni'], ['prontuario', 'Prontuario', 'i-prontuario', 'lato'], ['gioca', 'Gioca', 'i-gioca'], ['contapunti', 'Contapunti', 'i-punti']];
@@ -13,9 +14,10 @@ const VISTE_CON_REGOLA = ['oggi', 'lezioni', 'gioca', 'contapunti', 'catalogo', 
 
 function go(route) { if (location.hash.slice(1) === route) render(); else location.hash = route; }
 
-// La divisa (grafica) segue il regolamento scelto; la home e i regolamenti senza divisa propria vestono Lacca
+// La divisa (grafica) segue il regolamento scelto; i regolamenti senza divisa propria vestono Lacca; la home veste la sala da gioco (feltro verde, legno, giallo)
 function divisaAttuale(id) {
-  if (id === 'home') return DIVISA_COMUNE;
+  if (id === 'home') return DIVISA_HOME;
+  if (id === 'benvenuto') return DIVISA_COMUNE;   // il benvenuto resta in Lacca (rosso, nero, bianco)
   const R = REGOLE[Store.data.regola];
   return R ? R.divisa : DIVISA_COMUNE;
 }
@@ -79,6 +81,7 @@ function render() {
   if (id0 && location.hash.slice(1) !== id && (!VISTE[id0] || id === 'home')) history.replaceState(null, '', '#' + id);
   applicaDivisa(id);
   document.body.classList.toggle('home', id === 'home');
+  document.body.classList.toggle('benvenuto', id === 'benvenuto');
   document.body.classList.toggle('home-nuova', id === 'home' && !Store.data.regola);
   document.body.classList.remove('in-gioco');
   if (window.MJ_giocoStop) window.MJ_giocoStop();   // chi stava giocando esce dalla partita (resta salvata)
@@ -96,10 +99,17 @@ function boot() {
   Store.init(); Sync.load();
   MJ.ui.monta();
   costruisciBarra();
-  // online: si scaricano i progressi all'avvio e ogni volta che l'app torna in primo piano
-  if (Sync.on && Sync.logged) {
-    Sync.pull().then(() => { const id = (location.hash.slice(1) || 'home').split('/')[0]; if (id !== 'oggi') render(); else refreshChrome(); });
-    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') Sync.pull(); });
+  // online: si scaricano i progressi all'avvio e ogni volta che l'app torna in primo piano.
+  // La schermata si rifà solo se serve (ridisegnaDopoPull); se il regolamento è lo stesso si resta dove si era.
+  if (Sync.on) {
+    const aggiorna = avvio => Sync.logged && Sync.pull().then(r => {
+      if (!r || !r.cambiati || !ridisegnaDopoPull(location.hash, r.regolaCambiata, avvio)) return refreshChrome();
+      const m = $('#main'), y = window.scrollY, ym = m.scrollTop;
+      render();
+      if (!r.regolaCambiata) { window.scrollTo(0, y); m.scrollTop = ym; }
+    });
+    aggiorna(true);
+    document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') aggiorna(false); });
   }
   window.addEventListener('hashchange', render);
   render();
@@ -109,9 +119,16 @@ function boot() {
   let framed = true; try { framed = window.self !== window.top; } catch (e) { }
   if ('serviceWorker' in navigator && location.protocol !== 'file:' && !framed && (!local || location.search.includes('sw'))) {
     const hadController = !!navigator.serviceWorker.controller;
-    // quando arriva una versione nuova, la pagina si ricarica da sola una volta
+    // quando arriva una versione nuova, la pagina si ricarica da sola una volta, ma non a metà di una prova
+    // (la risposta non ancora confermata andrebbe persa) né mentre si scrive in un campo
     let reloaded = false;
-    navigator.serviceWorker.addEventListener('controllerchange', () => { if (hadController && !reloaded) { reloaded = true; location.reload(); } });
+    const occupato = () => !!document.querySelector('.prova') || !!(document.activeElement && document.activeElement.matches('input, textarea'));
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController || reloaded) return;
+      reloaded = true;
+      if (occupato()) toast('C\'è una versione nuova: si aggiorna appena hai finito qui.');
+      appenaLibero(occupato, () => location.reload());
+    });
     navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).then(r => r.update()).catch(() => { });
   }
 }

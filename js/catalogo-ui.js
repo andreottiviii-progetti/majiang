@@ -52,7 +52,7 @@ const CAT = (() => {
       }
     }
   }
-  function registra(reg, id, punti, rec, tessere) { segna(reg, id, punti, rec); Store.registraEsercizio(punti, tessere || []); }
+  function registra(reg, id, punti, rec, tessere) { segna(reg, id, punti, rec); Store.registraEsercizio(punti, tessere || [], reg); }
 
   function conteggio(reg, lv) {
     const L = indice(reg).liv[lv] || [], c = dati(reg);

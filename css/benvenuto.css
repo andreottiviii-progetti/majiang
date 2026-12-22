@@ -1,0 +1,50 @@
+/* ===== Benvenuto (#benvenuto): Lacca, come l'ingresso. Rosso pieno, nero, bianco, spigoli vivi. ===== */
+body.benvenuto[data-divisa] { background: var(--acc); color: #fff; }
+body.benvenuto[data-divisa] .testata, body.benvenuto[data-divisa] .regole, body.benvenuto[data-divisa] .barra { display: none; }
+body.benvenuto[data-divisa] .app { display: block; max-width: none; height: auto; }
+body.benvenuto[data-divisa] #main { display: block; overflow: visible; }
+body.benvenuto .view-benvenuto { display: block; }
+
+.bv { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; }
+.bv-testa { background: #000; display: flex; justify-content: space-between; align-items: center; padding: calc(12px + env(safe-area-inset-top)) 16px 12px; }
+.bv-testa p { margin: 0; }
+.bv-marchio { font-size: 22px; line-height: 1; font-weight: 900; letter-spacing: -.5px; color: #fff; }
+.bv-marchio span:last-child { color: var(--acc); }
+.bv-han { font-family: var(--han); font-weight: 700; font-size: 22px; letter-spacing: 3px; color: #fff; }
+
+.bv-corpo { display: flex; flex-direction: column; gap: 16px; padding: 22px 16px calc(28px + env(safe-area-inset-bottom)); width: 100%; max-width: 520px; margin: 0 auto; }
+.bv-sx, .bv-dx { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.bv-tessere { display: flex; gap: 6px; }
+.bv-tessere .tess { width: 46px; }
+
+.bv-foglio { background: #fff; color: #000; border: 3px solid #000; padding: 20px 18px 18px; }
+.bv-foglio h1 { margin: 0; font-size: 40px; line-height: .95; font-weight: 900; letter-spacing: -1.8px; overflow-wrap: break-word; }
+.bv-msg { margin: 16px 0 0; font-size: 18px; line-height: 1.45; white-space: pre-line; overflow-wrap: break-word; }
+.bv-firma { margin: 18px 0 0; padding-top: 10px; border-top: 3px solid #000; text-align: right; font-size: 20px; font-weight: 900; letter-spacing: -.5px; color: var(--acc); }
+.bv-foglio.attesa { min-height: 220px; }
+.bv-foglio.attesa > * { visibility: hidden; }
+
+.bv-entra { background: #fff; color: #000; border: 3px solid #000; padding: 14px 16px 12px; }
+.bv-entra h2, .bv-iphone h2 { margin: 0 0 10px; font-size: 20px; line-height: 1.05; font-weight: 900; letter-spacing: -.6px; }
+.bv-entra .campo { margin: 0; }
+.bv-entra .riga-form { flex-wrap: wrap; }
+.bv-entra .btn.primary { border-color: #000; }
+.bv-iphone { background: #000; color: #fff; padding: 14px 16px; }
+.bv-iphone p { margin: 0 0 6px; font-size: 15px; line-height: 1.4; }
+
+.bv-via { display: flex; }
+.bv-via .btn { flex: 1; min-height: 56px; border: 3px solid #000; font-size: 18px; }
+body.benvenuto[data-divisa] .btn.bv-vai { background: #000; color: #fff; }
+body.benvenuto[data-divisa] .btn.bv-senza { background: transparent; color: #fff; border-color: #fff; }
+body.benvenuto :focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+body.benvenuto .bv-entra :focus-visible, body.benvenuto .bv-foglio :focus-visible { outline-color: #000; }
+
+@media (min-width: 1024px) {
+  .bv-testa { padding: 14px 40px; }
+  .bv-corpo { max-width: 860px; padding: 56px 40px; }
+  .bv-corpo.due { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 40px; max-width: 1180px; align-items: start; }
+  .bv-tessere .tess { width: 64px; }
+  .bv-foglio { padding: 36px 36px 32px; }
+  .bv-foglio h1 { font-size: 66px; letter-spacing: -3.2px; }
+  .bv-msg { font-size: 22px; }
+}

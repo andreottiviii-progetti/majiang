@@ -1,15 +1,15 @@
 // Service worker: l'app funziona anche senza internet.
 // Con la rete chiede sempre prima i file nuovi; la copia salvata serve solo offline.
 // A ogni pubblicazione cambia VERSION.
-const VERSION = 'majiang-2026-12-21-2';
+const VERSION = 'majiang-2026-12-22-2';
 const CORE = [
-  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/gioco.css',
+  './', 'index.html', 'manifest.webmanifest', 'css/app.css', 'css/gioco.css', 'css/benvenuto.css',
   'js/config.js', 'js/util.js', 'js/tessere.js', 'js/mano.js', 'js/tavolo.js', 'js/disegni-tessere.js', 'js/ui-tessere.js',
   'js/store.js', 'js/chiave.js', 'js/sync.js',
   'js/punti-riichi.js', 'js/partita-riichi.js', 'js/punti-hongkong.js', 'js/partita-hongkong.js', 'js/punti-mcr.js', 'js/partita-mcr.js',
   'js/avversari.js', 'js/lezioni-dati.js', 'js/lezioni-riichi.js', 'js/lezioni-hongkong.js', 'js/lezioni-mcr.js', 'js/esercizi-dati.js',
   'js/catalogo-motore.js', 'js/catalogo-gen.js', 'js/catalogo-riichi.js', 'js/catalogo-hongkong.js', 'js/catalogo-mcr.js',
-  'js/calcolo-ui.js', 'js/prove-ui.js', 'js/viste.js', 'js/lezioni-ui.js', 'js/oggi-ui.js', 'js/home-ui.js', 'js/catalogo-ui.js', 'js/gioca.js', 'js/contapunti.js',
+  'js/calcolo-ui.js', 'js/prove-ui.js', 'js/viste.js', 'js/benvenuto.js', 'js/lezioni-ui.js', 'js/oggi-ui.js', 'js/home-ui.js', 'js/catalogo-ui.js', 'js/gioca.js', 'js/contapunti.js',
   'js/prontuario-dati.js', 'js/prontuario-riichi.js', 'js/prontuario-hk.js', 'js/prontuario-mcr.js', 'js/prontuario-ui.js', 'js/app.js',
   'img/icon-192.png', 'img/icon-512.png', 'img/apple-touch-icon.png',
 ];
